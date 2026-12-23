@@ -45,10 +45,20 @@ jobs:
             base_commit=$(git rev-parse HEAD)
           fi
           git cat-file -e "$base_commit^{commit}"
-          base_revision=$(git show "$base_commit:security/openfga-revision.txt" | tr -d '\r\n')
-          [[ "$base_revision" =~ ^[0-9a-f]{40}$ ]]
           mkdir -p artifacts
-          git show "$base_commit:security/matrices/catalog.json" > artifacts/base-catalog.json
+          if git cat-file -e "$base_commit:security/openfga-revision.txt" 2>/dev/null &&
+             git cat-file -e "$base_commit:security/matrices/catalog.json" 2>/dev/null; then
+            base_revision=$(git show "$base_commit:security/openfga-revision.txt" | tr -d '\r\n')
+            git show "$base_commit:security/matrices/catalog.json" > artifacts/base-catalog.json
+          elif ! git cat-file -e "$base_commit:.github/workflows/ci.yml" 2>/dev/null; then
+            # First import into a repository that previously contained no CI project.
+            base_revision="$revision"
+            cp security/matrices/catalog.json artifacts/base-catalog.json
+          else
+            echo 'Previous CI commit lacks its source pin or catalog' >&2
+            exit 1
+          fi
+          [[ "$base_revision" =~ ^[0-9a-f]{40}$ ]]
           printf 'revision=%s\nbase_revision=%s\n' "$revision" "$base_revision" >> "$GITHUB_OUTPUT"
           if [ "$revision" = "$base_revision" ]; then
             echo 'pin_changed=false' >> "$GITHUB_OUTPUT"
