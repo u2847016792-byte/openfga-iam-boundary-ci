@@ -84,11 +84,11 @@ def validate(catalog: dict, source: Path | None = None) -> dict:
         raise ValueError(f"runner mismatch: missing={sorted(set(scenarios)-set(wired))}; extra={sorted(set(wired)-set(scenarios))}; duplicates={[x for x,c in Counter(wired).items() if c>1]}")
     mutations = load_json(ROOT / "security/matrices/mutations.json")
     probes = mutations.get("mutations", [])
-    if mutations.get("schema_version") != "1.0" or len(probes) != len(matrices):
-        raise ValueError("mutation catalog does not cover every matrix")
+    if mutations.get("schema_version") != "2.0" or len(probes) != 60:
+        raise ValueError("mutation catalog must contain 60 probes")
     by_id = {m["id"]: m for m in matrices}
-    if Counter(p["matrix_id"] for p in probes) != Counter(by_id.keys()):
-        raise ValueError("one mutation probe is required per matrix")
+    if set(p["matrix_id"] for p in probes) != set(by_id) or len({p["id"] for p in probes}) != len(probes):
+        raise ValueError("every matrix needs a uniquely identified mutation probe")
     for probe in probes:
         mid, sid = probe["matrix_id"], probe["scenario_id"]
         if scenarios.get(sid) != mid or probe.get("matrix_sha256") != matrix_sha256(by_id[mid]):

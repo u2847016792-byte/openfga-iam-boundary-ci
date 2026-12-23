@@ -6,9 +6,9 @@ The workflow reviews exact SHA-256 changes to tracked production Go files and Go
 
 The currently pinned source reproduces one known failure: `FGA-LIST-STORES-01-N1` can disclose store metadata to a list-only client. CI is expected to stay red for this revision. The corresponding upstream [fix proposal](https://github.com/openfga/openfga/pull/3487) is still under review; this repository does not treat the proposal as merged or the issue as fixed.
 
-Mutation probes check that the existing scenario oracles notice an altered HTTP observation. They alter the test adapter only, never OpenFGA source. `security/matrices/mutations.json` binds one probe to each matrix; a matrix edit invalidates its binding until reviewed. The real ListStores failure is detected by the live negative scenario, independently of these synthetic probes.
+The 60 mutation probes check whether existing scenario oracles notice plausible authorization, authentication, list, model, and state errors. Two are compound probes where a simulated scope error affects two APIs in sequence. They alter the test HTTP adapter only, never OpenFGA source; a killed probe does **not** prove a product vulnerability. `security/matrices/mutations.json` binds every probe to its matrix SHA-256, so a matrix edit invalidates its probes until reviewed. The real ListStores failure is detected by the live negative scenario, independently of these synthetic probes.
 
-The main workflow can also be started manually. A separate **Manual OpenFGA matrix sensitivity** workflow runs one selected matrix or all probes without the full deterministic suite.
+The main workflow can also be started manually. A separate **Manual OpenFGA matrix sensitivity** workflow runs one mutation ID, all probes for one matrix, or all 60 probes without the full deterministic suite.
 
 Local run with Go 1.27.5 and Python 3.12:
 

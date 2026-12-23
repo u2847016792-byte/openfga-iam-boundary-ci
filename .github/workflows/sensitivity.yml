@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       matrix_id:
-        description: Matrix ID or all
+        description: Mutation ID, matrix ID, or all
         required: true
         default: all
 
