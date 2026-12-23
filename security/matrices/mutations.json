@@ -7,7 +7,7 @@
       "scenario_id": "FGA-AUTHN-01-N1",
       "group": "psk",
       "fault": "invalid PSK Check is reported as allowed",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22",
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460",
       "steps": [
         {
           "method": "POST",
@@ -22,7 +22,7 @@
       "scenario_id": "FGA-API-ACL-01-N2",
       "group": "identity",
       "fault": "cross-store Check is reported as allowed",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda",
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c",
       "steps": [
         {
           "method": "POST",
@@ -37,7 +37,7 @@
       "scenario_id": "FGA-LIST-STORES-01-P1",
       "group": "identity",
       "fault": "authorized filtered store list is reported as forbidden",
-      "matrix_sha256": "0a1350378a684d283cf577b974e030615640fd3ea5e435de031aef34c954c765",
+      "matrix_sha256": "df3a253ea656df4a12b8ea55e630321c8aec854392eb124105c207d802d37586",
       "steps": [
         {
           "method": "GET",
@@ -52,7 +52,7 @@
       "scenario_id": "FGA-STORE-LIFECYCLE-01-N1",
       "group": "identity",
       "fault": "unauthorized CreateStore is reported as successful",
-      "matrix_sha256": "1f734c579ab48ab799d43b0e6800ca29afa26ea51447a353ed47155984b3adea",
+      "matrix_sha256": "175cba4ddfcaddc671f8a9fcb1e1d09296ef6a938bfa97469dc41a60b3124c53",
       "steps": [
         {
           "method": "POST",
@@ -67,7 +67,7 @@
       "scenario_id": "FGA-MODULE-WRITE-01-N1",
       "group": "identity",
       "fault": "unauthorized module Write is reported as successful",
-      "matrix_sha256": "d9a7fca3768bfae3580809056f48d9a9202123574a86c88128a458521240d6b5",
+      "matrix_sha256": "6f32aeaad13a3162b0b56dd7092cb74129864e1861c1ffffea04fa9d6059a991",
       "steps": [
         {
           "method": "POST",
@@ -82,7 +82,7 @@
       "scenario_id": "FGA-MODEL-WRITE-01-N2",
       "group": "identity",
       "fault": "unauthorized authorization model write is reported as successful",
-      "matrix_sha256": "d6daafdb3dc6208b25049f94db93d0b32e527db1859e839f4c18c546efb6ac8e",
+      "matrix_sha256": "9d2bfc7b5dc38f6323d91879254c863d8c91e5cb119f05a3ae1c44d9d2ccc7c2",
       "steps": [
         {
           "method": "POST",
@@ -97,7 +97,7 @@
       "scenario_id": "FGA-TUPLE-WRITE-01-N1",
       "group": "core-memory",
       "fault": "invalid tuple batch is reported as accepted",
-      "matrix_sha256": "811080a7b75215b9ca777913cd96f9cf31a085d85ef8b33a07b4d2f0ca5ebf03",
+      "matrix_sha256": "e1082f822cb649b115f4f39beb46f46e508975aa58642869d69e43b68c306456",
       "steps": [
         {
           "method": "POST",
@@ -112,7 +112,7 @@
       "scenario_id": "FGA-STORE-ISOLATION-01-N1",
       "group": "core-memory",
       "fault": "cross-store Check is reported as allowed",
-      "matrix_sha256": "16d3eace3e4fbf48a860c5bcc653399e7568c985b7c122044f3ad70ef44e2857",
+      "matrix_sha256": "80e2616eab7102db25f9ba765e887692e0c3a47fd9ada4f33ada32ef24f6bc11",
       "steps": [
         {
           "method": "POST",
@@ -127,7 +127,7 @@
       "scenario_id": "FGA-CHECK-GRAPH-01-N1",
       "group": "core-memory",
       "fault": "ungranted user is reported as allowed",
-      "matrix_sha256": "04bcc658ce536fa89e1a8cbaeeb9d58058bbb60b191fdfd97f43df11e87a9def",
+      "matrix_sha256": "6c37815bda086dfffd6d83103df501e55904004165f227e29499a7c657cf4164",
       "steps": [
         {
           "method": "POST",
@@ -142,7 +142,7 @@
       "scenario_id": "FGA-CONTEXTUAL-01-N1",
       "group": "core-memory",
       "fault": "expired contextual grant is reported as allowed",
-      "matrix_sha256": "2da132720b5df82c6263679f742045c5e3a296f98c8f472637f9307cb291008f",
+      "matrix_sha256": "14ed993d21f0bb14a02a6b75c0d8ee915e56fdf3894f9391efd1e2d7c56798f5",
       "steps": [
         {
           "method": "POST",
@@ -157,7 +157,7 @@
       "scenario_id": "FGA-CONDITION-01-N1",
       "group": "core-memory",
       "fault": "unsatisfied condition is reported as allowed",
-      "matrix_sha256": "3b8a5a91193e9d200a7c2ec6502f5a4d111ca087d3ee56faf38fc0da8474c76a",
+      "matrix_sha256": "841be0562a5ae98cc68066fdb8cec6fb7307eb57cb7e824564b042b67e6214a6",
       "steps": [
         {
           "method": "POST",
@@ -172,7 +172,7 @@
       "scenario_id": "FGA-ENUMERATION-01-N1",
       "group": "core-memory",
       "fault": "foreign document:d3 is added to ListObjects",
-      "matrix_sha256": "529b6db3a3503b96fb02dded56198a2f0c3683dda89e90fe757545082d42d95d",
+      "matrix_sha256": "af5ce717141a6310eb2a369f6ee6f778c5453f683ef3b5bbc184c3047b39fd61",
       "steps": [
         {
           "method": "POST",
@@ -187,7 +187,7 @@
       "scenario_id": "FGA-REVOCATION-01-N1",
       "group": "core-cache",
       "fault": "revoked grant is reported as allowed",
-      "matrix_sha256": "027497c371ba9c7ac55b291766fb432d42d58a19404dd7df8f89a6ea3d7bfd1e",
+      "matrix_sha256": "55db0314de0178de5c96421afcf07862da33969f25323fd9e761b0660570f947",
       "steps": [
         {
           "method": "POST",
@@ -203,7 +203,7 @@
       "scenario_id": "FGA-MODEL-VERSION-01-N1",
       "group": "core-memory",
       "fault": "old model Check is reported as allowed",
-      "matrix_sha256": "d63f60054cea1c64d0d3cbd42abd3a4eeb4617639239c073aedd57a0cb428864",
+      "matrix_sha256": "655652ef30ee9a6f5e1b9c40aa73d9e7e0f90ebb2c92e143e71ee73275017d11",
       "steps": [
         {
           "method": "POST",
@@ -218,7 +218,7 @@
       "scenario_id": "FGA-AUTHZEN-01-N2",
       "group": "identity",
       "fault": "unauthorized AuthZEN evaluation is reported as allowed",
-      "matrix_sha256": "b0576ad402b6d11ea0e6ce96b6ee37176e245668ba1fb5fdc7197e4cb031f36b",
+      "matrix_sha256": "c1e92074f9bfe06a47372fa278111ab496168ae157a0368d937449e1f1cc245a",
       "steps": [
         {
           "method": "POST",
@@ -233,7 +233,7 @@
       "scenario_id": "FGA-BATCH-LIMIT-01-N1",
       "group": "core-batch",
       "fault": "over-limit BatchCheck is reported as accepted",
-      "matrix_sha256": "7f5342d9e8bff0e213d0f74bad920c418666ac260668cc104e1e72b39e5bd243",
+      "matrix_sha256": "6a74c92e517300261edbcd8256838b7edbdabd56415563c53879280ca7c5f670",
       "steps": [
         {
           "method": "POST",
@@ -257,7 +257,7 @@
         }
       ],
       "id": "FGA-MUT-017",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -273,7 +273,7 @@
         }
       ],
       "id": "FGA-MUT-018",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -289,7 +289,7 @@
         }
       ],
       "id": "FGA-MUT-019",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -305,7 +305,7 @@
         }
       ],
       "id": "FGA-MUT-020",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -321,7 +321,7 @@
         }
       ],
       "id": "FGA-MUT-021",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -337,7 +337,7 @@
         }
       ],
       "id": "FGA-MUT-022",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -353,7 +353,7 @@
         }
       ],
       "id": "FGA-MUT-023",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -369,7 +369,7 @@
         }
       ],
       "id": "FGA-MUT-024",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-AUTHN-01",
@@ -385,7 +385,7 @@
         }
       ],
       "id": "FGA-MUT-025",
-      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22"
+      "matrix_sha256": "3fbdcd15998442e46a89bc4908e888aef4c10b1c99e331621469bd7d90243460"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -401,7 +401,7 @@
         }
       ],
       "id": "FGA-MUT-026",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -417,7 +417,7 @@
         }
       ],
       "id": "FGA-MUT-027",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -433,7 +433,7 @@
         }
       ],
       "id": "FGA-MUT-028",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -449,7 +449,7 @@
         }
       ],
       "id": "FGA-MUT-029",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -465,7 +465,7 @@
         }
       ],
       "id": "FGA-MUT-030",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -481,7 +481,7 @@
         }
       ],
       "id": "FGA-MUT-031",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -497,7 +497,7 @@
         }
       ],
       "id": "FGA-MUT-032",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -513,7 +513,7 @@
         }
       ],
       "id": "FGA-MUT-033",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     },
     {
       "matrix_id": "FGA-AUTHZEN-01",
@@ -530,7 +530,7 @@
         }
       ],
       "id": "FGA-MUT-034",
-      "matrix_sha256": "b0576ad402b6d11ea0e6ce96b6ee37176e245668ba1fb5fdc7197e4cb031f36b"
+      "matrix_sha256": "c1e92074f9bfe06a47372fa278111ab496168ae157a0368d937449e1f1cc245a"
     },
     {
       "matrix_id": "FGA-AUTHZEN-01",
@@ -548,7 +548,7 @@
         }
       ],
       "id": "FGA-MUT-035",
-      "matrix_sha256": "b0576ad402b6d11ea0e6ce96b6ee37176e245668ba1fb5fdc7197e4cb031f36b"
+      "matrix_sha256": "c1e92074f9bfe06a47372fa278111ab496168ae157a0368d937449e1f1cc245a"
     },
     {
       "matrix_id": "FGA-REVOCATION-01",
@@ -564,7 +564,7 @@
         }
       ],
       "id": "FGA-MUT-036",
-      "matrix_sha256": "027497c371ba9c7ac55b291766fb432d42d58a19404dd7df8f89a6ea3d7bfd1e"
+      "matrix_sha256": "55db0314de0178de5c96421afcf07862da33969f25323fd9e761b0660570f947"
     },
     {
       "matrix_id": "FGA-BATCH-LIMIT-01",
@@ -582,7 +582,7 @@
         }
       ],
       "id": "FGA-MUT-037",
-      "matrix_sha256": "7f5342d9e8bff0e213d0f74bad920c418666ac260668cc104e1e72b39e5bd243"
+      "matrix_sha256": "6a74c92e517300261edbcd8256838b7edbdabd56415563c53879280ca7c5f670"
     },
     {
       "matrix_id": "FGA-MODEL-VERSION-01",
@@ -598,7 +598,7 @@
         }
       ],
       "id": "FGA-MUT-038",
-      "matrix_sha256": "d63f60054cea1c64d0d3cbd42abd3a4eeb4617639239c073aedd57a0cb428864"
+      "matrix_sha256": "655652ef30ee9a6f5e1b9c40aa73d9e7e0f90ebb2c92e143e71ee73275017d11"
     },
     {
       "matrix_id": "FGA-ENUMERATION-01",
@@ -614,7 +614,7 @@
         }
       ],
       "id": "FGA-MUT-039",
-      "matrix_sha256": "529b6db3a3503b96fb02dded56198a2f0c3683dda89e90fe757545082d42d95d"
+      "matrix_sha256": "af5ce717141a6310eb2a369f6ee6f778c5453f683ef3b5bbc184c3047b39fd61"
     },
     {
       "matrix_id": "FGA-LIST-STORES-01",
@@ -630,7 +630,7 @@
         }
       ],
       "id": "FGA-MUT-040",
-      "matrix_sha256": "0a1350378a684d283cf577b974e030615640fd3ea5e435de031aef34c954c765"
+      "matrix_sha256": "df3a253ea656df4a12b8ea55e630321c8aec854392eb124105c207d802d37586"
     },
     {
       "matrix_id": "FGA-LIST-STORES-01",
@@ -647,7 +647,7 @@
         }
       ],
       "id": "FGA-MUT-041",
-      "matrix_sha256": "0a1350378a684d283cf577b974e030615640fd3ea5e435de031aef34c954c765"
+      "matrix_sha256": "df3a253ea656df4a12b8ea55e630321c8aec854392eb124105c207d802d37586"
     },
     {
       "matrix_id": "FGA-LIST-STORES-01",
@@ -663,7 +663,7 @@
         }
       ],
       "id": "FGA-MUT-042",
-      "matrix_sha256": "0a1350378a684d283cf577b974e030615640fd3ea5e435de031aef34c954c765"
+      "matrix_sha256": "df3a253ea656df4a12b8ea55e630321c8aec854392eb124105c207d802d37586"
     },
     {
       "matrix_id": "FGA-STORE-LIFECYCLE-01",
@@ -679,7 +679,7 @@
         }
       ],
       "id": "FGA-MUT-043",
-      "matrix_sha256": "1f734c579ab48ab799d43b0e6800ca29afa26ea51447a353ed47155984b3adea"
+      "matrix_sha256": "175cba4ddfcaddc671f8a9fcb1e1d09296ef6a938bfa97469dc41a60b3124c53"
     },
     {
       "matrix_id": "FGA-STORE-LIFECYCLE-01",
@@ -695,7 +695,7 @@
         }
       ],
       "id": "FGA-MUT-044",
-      "matrix_sha256": "1f734c579ab48ab799d43b0e6800ca29afa26ea51447a353ed47155984b3adea"
+      "matrix_sha256": "175cba4ddfcaddc671f8a9fcb1e1d09296ef6a938bfa97469dc41a60b3124c53"
     },
     {
       "matrix_id": "FGA-MODULE-WRITE-01",
@@ -711,7 +711,7 @@
         }
       ],
       "id": "FGA-MUT-045",
-      "matrix_sha256": "d9a7fca3768bfae3580809056f48d9a9202123574a86c88128a458521240d6b5"
+      "matrix_sha256": "6f32aeaad13a3162b0b56dd7092cb74129864e1861c1ffffea04fa9d6059a991"
     },
     {
       "matrix_id": "FGA-MODULE-WRITE-01",
@@ -727,7 +727,7 @@
         }
       ],
       "id": "FGA-MUT-046",
-      "matrix_sha256": "d9a7fca3768bfae3580809056f48d9a9202123574a86c88128a458521240d6b5"
+      "matrix_sha256": "6f32aeaad13a3162b0b56dd7092cb74129864e1861c1ffffea04fa9d6059a991"
     },
     {
       "matrix_id": "FGA-MODEL-WRITE-01",
@@ -743,7 +743,7 @@
         }
       ],
       "id": "FGA-MUT-047",
-      "matrix_sha256": "d6daafdb3dc6208b25049f94db93d0b32e527db1859e839f4c18c546efb6ac8e"
+      "matrix_sha256": "9d2bfc7b5dc38f6323d91879254c863d8c91e5cb119f05a3ae1c44d9d2ccc7c2"
     },
     {
       "matrix_id": "FGA-MODEL-WRITE-01",
@@ -759,7 +759,7 @@
         }
       ],
       "id": "FGA-MUT-048",
-      "matrix_sha256": "d6daafdb3dc6208b25049f94db93d0b32e527db1859e839f4c18c546efb6ac8e"
+      "matrix_sha256": "9d2bfc7b5dc38f6323d91879254c863d8c91e5cb119f05a3ae1c44d9d2ccc7c2"
     },
     {
       "matrix_id": "FGA-TUPLE-WRITE-01",
@@ -775,7 +775,7 @@
         }
       ],
       "id": "FGA-MUT-049",
-      "matrix_sha256": "811080a7b75215b9ca777913cd96f9cf31a085d85ef8b33a07b4d2f0ca5ebf03"
+      "matrix_sha256": "e1082f822cb649b115f4f39beb46f46e508975aa58642869d69e43b68c306456"
     },
     {
       "matrix_id": "FGA-TUPLE-WRITE-01",
@@ -791,7 +791,7 @@
         }
       ],
       "id": "FGA-MUT-050",
-      "matrix_sha256": "811080a7b75215b9ca777913cd96f9cf31a085d85ef8b33a07b4d2f0ca5ebf03"
+      "matrix_sha256": "e1082f822cb649b115f4f39beb46f46e508975aa58642869d69e43b68c306456"
     },
     {
       "matrix_id": "FGA-STORE-ISOLATION-01",
@@ -808,7 +808,7 @@
         }
       ],
       "id": "FGA-MUT-051",
-      "matrix_sha256": "16d3eace3e4fbf48a860c5bcc653399e7568c985b7c122044f3ad70ef44e2857"
+      "matrix_sha256": "80e2616eab7102db25f9ba765e887692e0c3a47fd9ada4f33ada32ef24f6bc11"
     },
     {
       "matrix_id": "FGA-STORE-ISOLATION-01",
@@ -824,7 +824,7 @@
         }
       ],
       "id": "FGA-MUT-052",
-      "matrix_sha256": "16d3eace3e4fbf48a860c5bcc653399e7568c985b7c122044f3ad70ef44e2857"
+      "matrix_sha256": "80e2616eab7102db25f9ba765e887692e0c3a47fd9ada4f33ada32ef24f6bc11"
     },
     {
       "matrix_id": "FGA-CHECK-GRAPH-01",
@@ -840,7 +840,7 @@
         }
       ],
       "id": "FGA-MUT-053",
-      "matrix_sha256": "04bcc658ce536fa89e1a8cbaeeb9d58058bbb60b191fdfd97f43df11e87a9def"
+      "matrix_sha256": "6c37815bda086dfffd6d83103df501e55904004165f227e29499a7c657cf4164"
     },
     {
       "matrix_id": "FGA-CHECK-GRAPH-01",
@@ -856,7 +856,7 @@
         }
       ],
       "id": "FGA-MUT-054",
-      "matrix_sha256": "04bcc658ce536fa89e1a8cbaeeb9d58058bbb60b191fdfd97f43df11e87a9def"
+      "matrix_sha256": "6c37815bda086dfffd6d83103df501e55904004165f227e29499a7c657cf4164"
     },
     {
       "matrix_id": "FGA-CONTEXTUAL-01",
@@ -872,7 +872,7 @@
         }
       ],
       "id": "FGA-MUT-055",
-      "matrix_sha256": "2da132720b5df82c6263679f742045c5e3a296f98c8f472637f9307cb291008f"
+      "matrix_sha256": "14ed993d21f0bb14a02a6b75c0d8ee915e56fdf3894f9391efd1e2d7c56798f5"
     },
     {
       "matrix_id": "FGA-CONDITION-01",
@@ -888,7 +888,7 @@
         }
       ],
       "id": "FGA-MUT-056",
-      "matrix_sha256": "3b8a5a91193e9d200a7c2ec6502f5a4d111ca087d3ee56faf38fc0da8474c76a"
+      "matrix_sha256": "841be0562a5ae98cc68066fdb8cec6fb7307eb57cb7e824564b042b67e6214a6"
     },
     {
       "matrix_id": "FGA-ENUMERATION-01",
@@ -904,7 +904,7 @@
         }
       ],
       "id": "FGA-MUT-057",
-      "matrix_sha256": "529b6db3a3503b96fb02dded56198a2f0c3683dda89e90fe757545082d42d95d"
+      "matrix_sha256": "af5ce717141a6310eb2a369f6ee6f778c5453f683ef3b5bbc184c3047b39fd61"
     },
     {
       "matrix_id": "FGA-ENUMERATION-01",
@@ -922,7 +922,7 @@
         }
       ],
       "id": "FGA-MUT-058",
-      "matrix_sha256": "529b6db3a3503b96fb02dded56198a2f0c3683dda89e90fe757545082d42d95d"
+      "matrix_sha256": "af5ce717141a6310eb2a369f6ee6f778c5453f683ef3b5bbc184c3047b39fd61"
     },
     {
       "matrix_id": "FGA-STORE-ISOLATION-01",
@@ -946,7 +946,7 @@
         }
       ],
       "id": "FGA-MUT-059",
-      "matrix_sha256": "16d3eace3e4fbf48a860c5bcc653399e7568c985b7c122044f3ad70ef44e2857"
+      "matrix_sha256": "80e2616eab7102db25f9ba765e887692e0c3a47fd9ada4f33ada32ef24f6bc11"
     },
     {
       "matrix_id": "FGA-API-ACL-01",
@@ -969,7 +969,7 @@
         }
       ],
       "id": "FGA-MUT-060",
-      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda"
+      "matrix_sha256": "2a5df89ec0ebf583880591e472e284bfa989b2b9a4a9835f0839c40ec275a65c"
     }
   ]
 }

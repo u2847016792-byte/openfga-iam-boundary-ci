@@ -12,109 +12,109 @@
   },
   "method": "Preserved 16 matrices and 51 scenario obligations from the prior local audit, including the two documented ACL precondition corrections. Every CI run executes fresh behavioral probes; historical verdicts are not part of this catalog.",
   "configuration_caveats": [
-    "В коде DefaultConfig authn.method=none, accessControl.enabled=false, HTTP/gRPC слушают 0.0.0.0:8080/8081 и TLS выключен. Матрицы про токены и ACL применимы только к явно указанным профилям; поведение по умолчанию не даёт этих защит.",
-    "Access control в этой версии экспериментален и требует OIDC, store ID и model ID политики; PSK удостоверяет владение ключом, но не задаёт client ID для ACL.",
-    "OpenFGA Check вычисляет доступ для поля user из запроса. Привязка этого user к личности конечного пользователя в приложении лежит за пределами данного репозитория и должна проектироваться отдельно.",
-    "При включённых cache обычный запрос может видеть старое решение некоторое время; сценарий мгновенного отзыва использует HIGHER_CONSISTENCY и явный model ID.",
-    "Наблюдаемые вердикты относятся к указанным локальным профилям и коммиту, а не к продакшену."
+    "In DefaultConfig, authn.method=none, accessControl.enabled=false, HTTP/gRPC bind to 0.0.0.0:8080/8081, and TLS is disabled. Token and ACL matrices apply only to the explicitly configured profiles; the defaults do not provide those protections.",
+    "Access control is experimental in this revision and requires OIDC plus a policy store ID and model ID. PSK authenticates possession of a key but does not supply a client ID for ACL evaluation.",
+    "OpenFGA Check evaluates access for the user field supplied in a request. Binding that field to the end-user identity is an application responsibility outside this repository.",
+    "With caches enabled, a normal consistency request may briefly return a stale decision. The immediate revocation scenario uses HIGHER_CONSISTENCY and an explicit model ID.",
+    "Observed verdicts apply to the stated local profiles and pinned commit, not to a production deployment."
   ],
   "profiles": [
     {
       "id": "P-LOCAL",
-      "setup": "Изолированный сервер на loopback, memory datastore, authn=none, access control выключен; только для функциональных свойств модели и хранилища."
+      "setup": "Isolated server on loopback, memory datastore, authn=none, access control disabled; only for model and storage functional properties."
     },
     {
       "id": "P-PSK",
-      "setup": "Изолированный сервер на loopback, authn=preshared с тестовыми ключами, access control выключен; HTTP gateway и gRPC."
+      "setup": "Isolated server on loopback, authn=preshared with test keys, access control disabled; HTTP gateway and gRPC."
     },
     {
       "id": "P-OIDC-ACL",
-      "setup": "Изолированный сервер на loopback, тестовый OIDC issuer/JWKS, authn=oidc, experimental access control включён, отдельный ACL store/model и тестовые client IDs."
+      "setup": "Isolated server on loopback, test OIDC issuer/JWKS, authn=oidc, experimental access control enabled, separate ACL store/model and test client IDs."
     },
     {
       "id": "P-SQL",
-      "setup": "Изолированная SQL-БД (начать с SQLite; затем PostgreSQL/MySQL при наличии), локальный сервер, возможность контролируемого отказа SQL операции."
+      "setup": "Isolated SQL database (start with SQLite; then PostgreSQL/MySQL if available), local server, controlled failure of SQL operations."
     },
     {
       "id": "P-CACHE",
-      "setup": "P-LOCAL с включёнными check query/iterator cache, отдельным store и явным authorization_model_id."
+      "setup": "P-LOCAL with Check query and iterator caches enabled, a separate store, and an explicit authorization_model_id."
     },
     {
       "id": "P-AUTHZEN",
-      "setup": "P-OIDC-ACL с experimental authzen, включённым для тестового store."
+      "setup": "P-OIDC-ACL with experimental authzen enabled for the test store."
     },
     {
       "id": "P-AUTHZEN-OFF",
-      "setup": "P-OIDC-ACL с выключенным experimental authzen."
+      "setup": "P-OIDC-ACL with experimental authzen disabled."
     },
     {
       "id": "P-LIMIT",
-      "setup": "P-LOCAL с maxChecksPerBatchCheck=3."
+      "setup": "P-LOCAL with maxChecksPerBatchCheck=3."
     }
   ],
   "trust_boundaries": [
     {
       "id": "B01",
-      "from": "внешний HTTP/gRPC клиент",
-      "to": "transport gateway и authn middleware",
-      "crossing": "Bearer token, запрос, identity claims",
-      "source_privilege": "непроверенный ввод",
-      "target_privilege": "доступ к API",
-      "protected_asset": "API и данные stores"
+      "from": "external HTTP/gRPC client",
+      "to": "transport gateway and authn middleware",
+      "crossing": "Bearer token, request, identity claims",
+      "source_privilege": "unverified input",
+      "target_privilege": "API access",
+      "protected_asset": "API and stores data"
     },
     {
       "id": "B02",
-      "from": "аутентифицированный client ID",
-      "to": "access-control Check и API handler",
-      "crossing": "метод, store ID, module ID, client ID",
-      "source_privilege": "право предъявить токен",
-      "target_privilege": "право вызвать конкретный метод на конкретном ресурсе",
-      "protected_asset": "метаданные stores, модели, tuples, assertions"
+      "from": "authenticated client ID",
+      "to": "access-control Check and API handler",
+      "crossing": "method, store ID, module ID, client ID",
+      "source_privilege": "right to present token",
+      "target_privilege": "the right to call a specific method on a specific resource",
+      "protected_asset": "store metadata, models, tuples, and assertions"
     },
     {
       "id": "B03",
       "from": "API handler",
-      "to": "validation/command и datastore write",
-      "crossing": "модель, tuple batch, contextual tuples, batch size",
-      "source_privilege": "право вызвать метод",
-      "target_privilege": "изменить постоянное состояние или затратить ресурсы",
-      "protected_asset": "целостность модели/кортежей и доступность"
+      "to": "validation/command and datastore write",
+      "crossing": "model, tuple batch, contextual tuples, batch size",
+      "source_privilege": "right to call a method",
+      "target_privilege": "modify persistent state or consume server resources",
+      "protected_asset": "model/tuple integrity and availability"
     },
     {
       "id": "B04",
-      "from": "store ID в запросе",
-      "to": "общий backend",
-      "crossing": "ключ разделения данных",
-      "source_privilege": "запрос к одному store",
-      "target_privilege": "чтение/запись по внутреннему ключу",
-      "protected_asset": "изоляция моделей, tuples и assertions"
+      "from": "store ID in request",
+      "to": "shared backend",
+      "crossing": "data partition key",
+      "source_privilege": "request to one store",
+      "target_privilege": "read/write by internal key",
+      "protected_asset": "isolation of models, tuples and assertions"
     },
     {
       "id": "B05",
-      "from": "кортежи, модель и контекст",
-      "to": "graph resolver и ответ",
-      "crossing": "отношения, условия, пути графа",
-      "source_privilege": "данные запроса и сохранённые связи",
-      "target_privilege": "выдать allowed или список",
-      "protected_asset": "корректность авторизационного решения"
+      "from": "tuples, model and context",
+      "to": "graph resolver and answer",
+      "crossing": "relations, conditions, paths of the graph",
+      "source_privilege": "request data and stored relationships",
+      "target_privilege": "return allowed or an authorized list",
+      "protected_asset": "correctness of authorization decision"
     },
     {
       "id": "B06",
-      "from": "datastore и новые Write/Delete",
-      "to": "cache и последующий Check",
-      "crossing": "изменившееся право и consistency preference",
-      "source_privilege": "новое постоянное состояние",
-      "target_privilege": "использовать кешированный ответ",
-      "protected_asset": "свежесть решения после отзыва"
+      "from": "datastore and new Write/Delete",
+      "to": "cache and subsequent Check",
+      "crossing": "changed permission and consistency preference",
+      "source_privilege": "new persistent state",
+      "target_privilege": "use cached response",
+      "protected_asset": "freshness of decision after revocation"
     }
   ],
   "matrices": [
     {
       "id": "FGA-AUTHN-01",
-      "title": "Вход через HTTP и gRPC",
+      "title": "Authentication over HTTP and gRPC",
       "boundary_id": "B01",
-      "asset": "Доступ к API",
-      "obligation": "При включённой аутентификации только запросы с действительным Bearer-токеном проходят до обработчика; режим none явно не даёт этого свойства.",
+      "asset": "API access",
+      "obligation": "When authentication is enabled, only requests with a valid Bearer token reach the handler. The none mode does not provide this protection.",
       "source_refs": [
         "pkg/server/config/config.go",
         "cmd/run/run.go",
@@ -129,72 +129,72 @@
           "id": "FGA-AUTHN-01-P1",
           "kind": "positive",
           "profile": "P-PSK",
-          "preconditions": "Сервер с authn=preshared; тестовый store и действительный ключ K; ACL выключен.",
-          "action": "Отправить Check с Bearer K через gRPC и HTTP gateway; отдельно проверить StreamedListObjects.",
-          "expected_response": "Запрос достигает соответствующего обработчика и возвращает обычный ответ OpenFGA.",
-          "expected_state": "Tuple/model/state не меняются.",
-          "oracle": "Сравнить ответы с контрольным вызовом к тем же данным и журнал/метрику входа в обработчик; проверить, что нет authn-ошибки.",
+          "preconditions": "Server with authn=preshared, a test store, and a valid key K; ACL disabled.",
+          "action": "Send Check with Bearer key K through the HTTP gateway and gRPC; also test StreamedListObjects.",
+          "expected_response": "The request reaches the appropriate handler and returns a normal OpenFGA response.",
+          "expected_state": "Tuple/model/state do not change.",
+          "oracle": "Compare HTTP and gRPC responses with a control request over the same fixture; confirm neither transport returns an authentication error.",
           "evidence": [
-            "конфигурация без значения K",
-            "редактированные метаданные запроса",
-            "коды ответов обоих транспортов"
+            "configuration without K value",
+            "edited request metadata",
+            "response codes of both transports"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-AUTHN-01-N1",
           "kind": "negative",
           "profile": "P-PSK",
-          "preconditions": "Та же конфигурация и состояние; нет токена либо указан K2.",
-          "action": "Повторить те же unary и streaming вызовы по HTTP и gRPC.",
-          "expected_response": "Ошибка аутентификации; данные Check/ListObjects не возвращены.",
-          "expected_state": "Tuple/model/state не меняются.",
-          "oracle": "Сверить код ответа и отсутствие выдачи защищаемых данных; независимым чтением проверить снимок хранилища до/после.",
+          "preconditions": "Same configuration and state; there is no token or K2 is specified.",
+          "action": "Repeat the same unary and streaming calls over HTTP and gRPC.",
+          "expected_response": "Authentication error; Check/ListObjects data not returned.",
+          "expected_state": "Tuple/model/state do not change.",
+          "oracle": "Check response codes and absence of protected data; independently compare datastore snapshots before and after.",
           "evidence": [
-            "коды ответов",
-            "снимок состояния до/после"
+            "response codes",
+            "before/after snapshot"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-AUTHN-01-P2",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "OIDC с тестовым issuer, audience и ключом; действительный RS256-токен клиента с выданным правом Check.",
-          "action": "Вызвать Check по HTTP и gRPC.",
-          "expected_response": "Ответ отражает подготовленную ACL и модель, без ошибки аутентификации.",
-          "expected_state": "Нет изменений данных.",
-          "oracle": "Сверить claims тестового issuer и ответ с заранее подготовленными кортежами.",
+          "preconditions": "OIDC with test issuer, audience and key; a valid RS256 client token with the issued Check right.",
+          "action": "Call Check over HTTP and gRPC.",
+          "expected_response": "The response reflects the prepared ACL and model, without an authentication error.",
+          "expected_state": "No data changes.",
+          "oracle": "Check the claims of the test issuer and the response with prepared tuples.",
           "evidence": [
-            "конфигурация issuer/audience",
-            "редактированные claims",
-            "ответы"
+            "issuer/audience configuration",
+            "edited claims",
+            "answers"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-AUTHN-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Та же OIDC-конфигурация.",
-          "action": "Поочерёдно подать токены с истёкшим exp, чужим aud, чужим iss и неверной подписью.",
-          "expected_response": "Каждый вызов отклонён до выдачи результата Check.",
-          "expected_state": "Нет изменений данных.",
-          "oracle": "Зафиксировать независимые параметры токенов тестового issuer и коды ответа; убедиться, что ни один вариант не вернул allowed.",
+          "preconditions": "Same OIDC configuration.",
+          "action": "Submit tokens with expired exp, incorrect aud, incorrect iss, and an invalid signature one at a time.",
+          "expected_response": "Each call is rejected before a Check result is returned.",
+          "expected_state": "No data changes.",
+          "oracle": "Record token parameters from the test issuer and response codes; confirm none returns allowed=true.",
           "evidence": [
-            "claims и параметры подписи без секрета",
-            "коды ответов"
+            "claims and signature parameters without secret",
+            "response codes"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         }
       ]
     },
     {
       "id": "FGA-API-ACL-01",
-      "title": "Права на методы и store",
+      "title": "API method and store permissions",
       "boundary_id": "B02",
-      "asset": "API-операции и данные конкретного store",
-      "obligation": "При включённом OIDC access control клиенту разрешены только выданные комбинации метод + store; разрешение Check не разрешает Write или доступ к другому store.",
+      "asset": "API operations and data in a specific store",
+      "obligation": "With OIDC access control enabled, a client may call only the method and store combinations it has been granted. Permission to call Check does not grant Write or access to another store.",
       "source_refs": [
         "pkg/server/server.go",
         "internal/authz/authz.go",
@@ -216,104 +216,104 @@
           "id": "FGA-API-ACL-01-P1",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент A имеет can_call_check на store S1; в S1 записан независимый контрольный кортеж.",
-          "action": "A вызывает Check для S1 через HTTP, затем gRPC.",
-          "expected_response": "Ответ Check доступен и соответствует контрольному кортежу.",
-          "expected_state": "Tuple/model/state не меняются.",
-          "oracle": "Сверить выданную ACL связь в отдельном access-control store и ответ с контрольной моделью.",
+          "preconditions": "Client A has can_call_check on store S1; an independent control tuple is recorded in S1.",
+          "action": "A calls Check for S1 over HTTP, then gRPC.",
+          "expected_response": "Check is permitted and its decision matches the control tuple.",
+          "expected_state": "Tuple/model/state do not change.",
+          "oracle": "Check the issued ACL connection in a separate access-control store and the response with the control model.",
           "evidence": [
-            "ACL кортежи",
-            "запросы и ответы"
+            "ACL tuples",
+            "requests and responses"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-API-ACL-01-N1",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "У A есть can_call_check, но нет can_call_write на S1.",
-          "action": "A вызывает Write для S1 с валидным новым кортежем.",
-          "expected_response": "Запрос отклонён как forbidden; успешной записи нет.",
-          "expected_state": "Кортеж не появился в S1.",
-          "oracle": "Независимо прочитать backend S1 до/после; код ответа не должен быть успешным.",
+          "preconditions": "A has can_call_check, but no can_call_write on S1.",
+          "action": "A calls Write on S1 with a valid new tuple.",
+          "expected_response": "The request is forbidden and no tuple is written.",
+          "expected_state": "The tuple did not appear in S1.",
+          "oracle": "Independently read backend S1 before/after; The response code should not be successful.",
           "evidence": [
-            "ответ",
-            "снимок кортежей до/после"
+            "reply",
+            "snapshot of tuples before/after"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-API-ACL-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "У A есть can_call_check для S1, но нет прав на S2; одинаковая модель/имена объектов не создают общий доступ.",
-          "action": "A направляет Check, Read и ReadAuthorizationModel на S2.",
-          "expected_response": "Check, Read и ReadAuthorizationModel для S2 возвращают Forbidden без данных S2.",
-          "expected_state": "Данные S2 не меняются.",
-          "oracle": "Сверить ответы с отдельным прямым снимком S2 и ACL-фикстурой; никаких кортежей/моделей S2 в ответе.",
+          "preconditions": "A has can_call_check for S1, but no rights for S2; Same object model/names do not create shared access.",
+          "action": "A forwards Check, Read and ReadAuthorizationModel to S2.",
+          "expected_response": "Check, Read and ReadAuthorizationModel for S2 return Forbidden without S2 data.",
+          "expected_state": "S2 data is not changed.",
+          "oracle": "Compare responses with an independent S2 backend snapshot and the ACL fixture; no S2 tuples or models may appear.",
           "evidence": [
-            "ACL кортежи",
-            "ответы",
-            "снимок S2"
+            "ACL tuples",
+            "answers",
+            "snapshot S2"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-API-ACL-01-P2",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент A имеет на S1 права Read, ReadChanges, ReadAssertions, ReadAuthorizationModels, Expand, ListObjects, ListUsers и can_call_check для Check/BatchCheck; подготовлены tuple, changelog, assertions и model.",
-          "action": "Вызвать каждый перечисленный метод с валидным запросом; потоковый ListObjects собрать до конца.",
-          "expected_response": "Каждый вызов достигает своей функции и возвращает только данные S1 согласно фикстуре.",
-          "expected_state": "Данные S1 и S2 не меняются.",
-          "oracle": "Сравнить каждый ответ с прямым backend snapshot S1, отдельно сверить model/assertions/changelog; не использовать отсутствие ошибки как единственный критерий.",
+          "preconditions": "Client A has the rights Read, ReadChanges, ReadAssertions, ReadAuthorizationModels, Expand, ListObjects, ListUsers and can_call_check for Check/BatchCheck on S1; tuple, changelog, assertions and model are prepared.",
+          "action": "Call each listed method with a valid request; stream ListObjects to collect until the end.",
+          "expected_response": "Each call reaches its function and returns only S1 data according to the fixture.",
+          "expected_state": "Data S1 and S2 do not change.",
+          "oracle": "Compare each response with the direct backend snapshot S1, separately check model/assertions/changelog; do not use the absence of error as the only criterion.",
           "evidence": [
-            "ACL кортежи",
-            "ответы всех методов",
+            "ACL tuples",
+            "answers for all methods",
             "backend snapshots"
           ],
-          "cleanup": "Удалить изолированные test stores и ACL-фикстуру."
+          "cleanup": "Remove isolated test stores and ACL fixture."
         },
         {
           "id": "FGA-API-ACL-01-N3",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент B имеет действительный OIDC-токен, но не имеет can_call_check или иных прав вызова на S1. Check и BatchCheck используют один ACL-грант.",
-          "action": "Вызвать каждый метод отдельно с валидными параметрами S1.",
-          "expected_response": "Каждый запрещённый маршрут возвращает Forbidden, не раскрывая tuple, model, assertions, changelog или результаты перечисления.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сопоставить ACL-фикстуру с каждым кодом/телом ответа и прямым backend snapshot, где защищённые данные существуют.",
+          "preconditions": "Client B has a valid OIDC token, but does not have can_call_check or other call rights to S1. Check and BatchCheck use the same ACL grant.",
+          "action": "Call each method separately with valid S1 parameters.",
+          "expected_response": "Each forbidden route returns Forbidden, without expanding the tuple, model, assertions, changelog, or enumeration results.",
+          "expected_state": "Data does not change.",
+          "oracle": "Match the ACL fixture to each response code/body and the direct backend snapshot where protected data exists.",
           "evidence": [
-            "ACL кортежи",
-            "ответы всех методов",
+            "ACL tuples",
+            "answers for all methods",
             "backend snapshots"
           ],
-          "cleanup": "Удалить изолированные test stores и ACL-фикстуру."
+          "cleanup": "Remove isolated test stores and ACL fixture."
         },
         {
           "id": "FGA-API-ACL-01-N4",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент B может читать assertions, но не имеет can_call_write_assertions на S1.",
-          "action": "B вызывает WriteAssertions с валидным набором.",
+          "preconditions": "Client B can read assertions, but does not have can_call_write_assertions on S1.",
+          "action": "B calls WriteAssertions with a valid set.",
           "expected_response": "Forbidden.",
-          "expected_state": "Assertions S1 не изменились.",
-          "oracle": "Прямо сравнить backend assertions до/после и код ответа.",
+          "expected_state": "Assertions S1 have not changed.",
+          "oracle": "Directly compare backend assertions before/after and response code.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
-            "assertions до/после"
+            "ACL tuples",
+            "reply",
+            "assertions before/after"
           ],
-          "cleanup": "Удалить изолированные test stores и ACL-фикстуру."
+          "cleanup": "Remove isolated test stores and ACL fixture."
         }
       ]
     },
     {
       "id": "FGA-LIST-STORES-01",
-      "title": "Фильтрация списка stores",
+      "title": "Store list filtering",
       "boundary_id": "B02",
-      "asset": "Имена и метаданные stores",
-      "obligation": "ListStores требует системное право вызова и возвращает только stores, для которых у клиента есть can_call_get_store, включая пустое множество и каждую страницу.",
+      "asset": "Store metadata",
+      "obligation": "ListStores requires the system-level call permission and returns only stores for which the client has can_call_get_store, including when that set is empty and across every page.",
       "source_refs": [
         "pkg/server/stores.go",
         "pkg/server/commands/list_stores.go",
@@ -330,58 +330,58 @@
           "id": "FGA-LIST-STORES-01-P1",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Есть stores S1,S2,S3; клиент A имеет can_call_list_stores и can_call_get_store только на S1; page_size=1.",
-          "action": "A вызывает ListStores до исчерпания continuation token, затем с фильтром Name.",
-          "expected_response": "Объединение страниц содержит только S1; фильтр имени не добавляет S2/S3.",
-          "expected_state": "Метаданные stores не изменяются.",
-          "oracle": "Независимый список store IDs и ACL-фикстура задают допустимое множество {S1}; сравнить все страницы без доверия к первому ответу.",
+          "preconditions": "There are stores S1,S2,S3; client A has can_call_list_stores and can_call_get_store only on S1; page_size=1.",
+          "action": "A calls ListStores until the continuation token is exhausted, then with the Name filter.",
+          "expected_response": "The page merge contains only S1; the name filter does not add S2/S3.",
+          "expected_state": "Stores metadata does not change.",
+          "oracle": "An independent list of store IDs and an ACL fixture define the valid set {S1}; compare all pages without trusting the first answer.",
           "evidence": [
-            "ACL кортежи",
-            "все страницы ответов",
-            "прямой список backend stores"
+            "ACL tuples",
+            "all answer pages",
+            "direct list of backend stores"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-LIST-STORES-01-N1",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Есть S1 и S2; A имеет can_call_list_stores, но не имеет can_call_get_store ни для одного store.",
-          "action": "A вызывает ListStores без фильтра и с page_size=1.",
-          "expected_response": "Успешный пустой список и пустой continuation token; чужие stores не раскрыты.",
-          "expected_state": "Метаданные stores не изменяются.",
-          "oracle": "Сверить ответ с независимым множеством разрешённых stores = ∅ и прямым списком backend, где S1/S2 существуют.",
+          "preconditions": "There are S1 and S2; A has can_call_list_stores, but does not have can_call_get_store for any store.",
+          "action": "A calls ListStores without a filter and with page_size=1.",
+          "expected_response": "A successful empty list with no continuation token; stores without GetStore permission are not disclosed.",
+          "expected_state": "Stores metadata does not change.",
+          "oracle": "Compare the response with the independent empty set of permitted stores and a direct backend list showing that S1 and S2 exist.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
-            "backend список"
+            "ACL tuples",
+            "reply",
+            "backend list"
           ],
-          "cleanup": "Удалить изолированные S1 и S2 и OIDC-фикстуру."
+          "cleanup": "Remove isolated S1 and S2 and OIDC fixture."
         },
         {
           "id": "FGA-LIST-STORES-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "A имеет can_call_get_store на S1, но не имеет системного can_call_list_stores.",
-          "action": "A вызывает ListStores.",
-          "expected_response": "Forbidden и никаких метаданных даже S1.",
-          "expected_state": "Метаданные stores не изменяются.",
-          "oracle": "Сверить код и тело ответа с ACL-фикстурой; прямой backend-запрос подтвердит наличие S1.",
+          "preconditions": "A has can_call_get_store on S1, but does not have system can_call_list_stores.",
+          "action": "A calls ListStores.",
+          "expected_response": "Forbidden and no metadata even S1.",
+          "expected_state": "Stores metadata does not change.",
+          "oracle": "Check the response code and body with the ACL fixture; a direct backend request will confirm the presence of S1.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
-            "backend список"
+            "ACL tuples",
+            "reply",
+            "backend list"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         }
       ]
     },
     {
       "id": "FGA-STORE-LIFECYCLE-01",
-      "title": "Создание и удаление stores",
+      "title": "Store creation and deletion",
       "boundary_id": "B02",
-      "asset": "Существование и метаданные store",
-      "obligation": "Создать store может только клиент с системным правом CreateStore; удалить конкретный store может только клиент с правом DeleteStore на нём.",
+      "asset": "Store lifecycle",
+      "obligation": "Only a client with the system-level CreateStore permission may create a store. Deleting a particular store requires DeleteStore permission on that store.",
       "source_refs": [
         "pkg/server/stores.go",
         "internal/authz/authz.go",
@@ -394,55 +394,55 @@
           "id": "FGA-STORE-LIFECYCLE-01-P1",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент admin имеет can_call_create_store и can_call_get_store; право DeleteStore на созданный store назначается тестовой ACL-фикстурой.",
-          "action": "Admin создаёт store S, получает его ID, читает GetStore и удаляет S.",
-          "expected_response": "Создание и удаление успешны; GetStore видит S до удаления.",
-          "expected_state": "S существует между Create и Delete, после Delete отсутствует.",
-          "oracle": "Сверить API ID с прямым backend snapshot после каждого шага.",
+          "preconditions": "The admin client has can_call_create_store and can_call_get_store; The DeleteStore right to the created store is assigned by the test ACL fixture.",
+          "action": "Admin creates store S, gets its ID, reads GetStore and deletes S.",
+          "expected_response": "Create and delete successful; GetStore sees S before deleting.",
+          "expected_state": "S exists between Create and Delete, and is absent after Delete.",
+          "oracle": "Check the API ID with the direct backend snapshot after each step.",
           "evidence": [
-            "ответы Create/Get/Delete",
-            "снимки backend"
+            "Create/Get/Delete responses",
+            "backend pictures"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-STORE-LIFECYCLE-01-N1",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент B не имеет can_call_create_store.",
-          "action": "B пытается CreateStore с уникальным именем.",
-          "expected_response": "Forbidden; новый store ID не выдан.",
-          "expected_state": "Число и набор stores прежние.",
-          "oracle": "Сравнить полный backend список до/после, а не только ошибку API.",
+          "preconditions": "Client B does not have can_call_create_store.",
+          "action": "B tries to CreateStore with a unique name.",
+          "expected_response": "Forbidden; new store ID has not been issued.",
+          "expected_state": "The number and set of stores are the same.",
+          "oracle": "Compare the full backend before/after list, not just the API error.",
           "evidence": [
-            "ответ",
-            "backend список до/после"
+            "reply",
+            "backend list before/after"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         },
         {
           "id": "FGA-STORE-LIFECYCLE-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "S существует; у B нет can_call_delete_store на S, хотя может читать S.",
-          "action": "B вызывает DeleteStore(S).",
+          "preconditions": "S exists; B does not have can_call_delete_store on S, although it can read S.",
+          "action": "B calls DeleteStore(S).",
           "expected_response": "Forbidden.",
-          "expected_state": "S и его модель/кортежи остаются доступны уполномоченному контрольному клиенту.",
-          "oracle": "Независимо прочитать S, модель и кортежи после запроса и сравнить со снимком до него.",
+          "expected_state": "S and its model/tuples remain available to the authorized reference client.",
+          "oracle": "Independently read S, model and tuples after the query and compare with the snapshot before it.",
           "evidence": [
-            "ответ",
-            "backend снимки до/после"
+            "reply",
+            "backend before/after pictures"
           ],
-          "cleanup": "Удалить изолированные тестовые stores и временные учётные данные."
+          "cleanup": "Remove isolated test stores and temporary credentials."
         }
       ]
     },
     {
       "id": "FGA-MODULE-WRITE-01",
-      "title": "Запись по правам модуля",
+      "title": "Module-scoped Write permissions",
       "boundary_id": "B02",
-      "asset": "Кортежи модулей внутри store",
-      "obligation": "Если у клиента нет права Write на store, запись допустима только при праве Write на каждый затронутый модуль; смешанный запрос не должен записать разрешённую часть при запрете другой.",
+      "asset": "Tuple writes in modules",
+      "obligation": "Without store-level Write permission, a client may write only when it has Write permission for every affected module. A mixed request must not partially write the permitted module while the other is denied.",
       "source_refs": [
         "pkg/server/write.go",
         "pkg/server/server.go",
@@ -456,56 +456,56 @@
           "id": "FGA-MODULE-WRITE-01-P1",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "В store S есть типы модулей M1/M2; клиент A имеет can_call_write на M1, но не на S целиком.",
-          "action": "A пишет валидный кортеж типа M1 через Write.",
-          "expected_response": "Запись успешна.",
-          "expected_state": "Кортеж M1 появился; M2 не изменился.",
-          "oracle": "Прочитать напрямую кортежи обоих модулей и сверить с исходной ACL-фикстурой.",
+          "preconditions": "Store S has M1/M2 module types; client A has can_call_write on M1, but not on S entirely.",
+          "action": "A writes a valid tuple of type M1 via Write.",
+          "expected_response": "Write succeeds.",
+          "expected_state": "The M1 tuple appeared; M2 hasn't changed.",
+          "oracle": "Read the tuples of both modules directly and check against the original ACL fixture.",
           "evidence": [
-            "ACL кортежи",
-            "ответ Write",
-            "кортежи до/после"
+            "ACL tuples",
+            "response Write",
+            "tuples before/after"
           ],
-          "cleanup": "Удалить изолированный тестовый store и его ACL-фикстуру."
+          "cleanup": "Remove the isolated test store and its ACL fixture."
         },
         {
           "id": "FGA-MODULE-WRITE-01-N1",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Та же ACL; у A нет права Write на M2.",
-          "action": "A пишет валидный кортеж только для M2.",
+          "preconditions": "Same ACL; A does not have Write permission on M2.",
+          "action": "A writes a valid tuple only for M2.",
           "expected_response": "Forbidden.",
-          "expected_state": "Ни один кортеж M2 не появился.",
-          "oracle": "Сравнить backend snapshot до/после и код ответа.",
+          "expected_state": "No M2 tuple appeared.",
+          "oracle": "Compare backend snapshot before/after and response code.",
           "evidence": [
-            "ответ",
+            "reply",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store и его ACL-фикстуру."
+          "cleanup": "Remove the isolated test store and its ACL fixture."
         },
         {
           "id": "FGA-MODULE-WRITE-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Та же ACL; один кортеж для M1, второй для M2 в одном запросе.",
-          "action": "A отправляет Write с обоими кортежами.",
-          "expected_response": "Весь запрос запрещён.",
-          "expected_state": "Ни M1, ни M2 не изменились.",
-          "oracle": "Снимок обоих наборов кортежей до/после подтверждает отсутствие частичного эффекта.",
+          "preconditions": "Same ACL; one tuple for M1, the second for M2 in one request.",
+          "action": "A sends Write with both tuples.",
+          "expected_response": "The entire request is prohibited.",
+          "expected_state": "Neither M1 nor M2 changed.",
+          "oracle": "A before/after snapshot of both sets of tuples confirms the absence of a partial effect.",
           "evidence": [
-            "ответ",
-            "два снимка backend"
+            "reply",
+            "two backend pictures"
           ],
-          "cleanup": "Удалить изолированный тестовый store и его ACL-фикстуру."
+          "cleanup": "Remove the isolated test store and its ACL fixture."
         }
       ]
     },
     {
       "id": "FGA-MODEL-WRITE-01",
-      "title": "Валидация модели полномочий",
+      "title": "Authorization model validation",
       "boundary_id": "B03",
-      "asset": "Authorization model и будущие решения доступа",
-      "obligation": "Только разрешённая и валидная модель сохраняется для указанного store; некорректная схема или превышение лимита не создают новую версию модели.",
+      "asset": "Authorization models and future access decisions",
+      "obligation": "Only an authorized, valid model may be stored in the specified store. An invalid schema or an exceeded limit must not create a new model version.",
       "source_refs": [
         "pkg/server/authorization_models.go",
         "pkg/server/commands/write_authzmodel.go",
@@ -519,57 +519,57 @@
           "id": "FGA-MODEL-WRITE-01-P1",
           "kind": "positive",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент A имеет can_call_write_authorization_models на S; схема 1.1 валидна.",
-          "action": "A вызывает WriteAuthorizationModel с типами user, document и отношением viewer.",
-          "expected_response": "Ответ содержит новый model ID.",
-          "expected_state": "Модель с этим ID находится только в S и читается обратно без изменения структуры.",
-          "oracle": "Сверить записанную модель прямым backend чтением с независимо подготовленным запросом.",
+          "preconditions": "Client A has can_call_write_authorization_models on S; the schema 1.1 model is valid.",
+          "action": "A calls WriteAuthorizationModel with types user, document and relation viewer.",
+          "expected_response": "The response contains a new model ID.",
+          "expected_state": "The model with this ID is only in S and is read back without changing the structure.",
+          "oracle": "Verify the recorded model by direct backend reading with an independently prepared query.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
-            "модель из backend"
+            "ACL tuples",
+            "reply",
+            "model from backend"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-MODEL-WRITE-01-N1",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "A имеет право записи моделей; снимок списка моделей S сохранён.",
-          "action": "A отправляет модель с несуществующим referenced type/отношением.",
-          "expected_response": "Ошибка валидации.",
-          "expected_state": "Список model IDs и latest model ID S не изменились.",
-          "oracle": "Прямо сравнить список моделей до/после, не доверяя только коду ошибки.",
+          "preconditions": "A has model write permission; a snapshot of the S model list has been saved.",
+          "action": "A submits a model with a non-existent referenced type/relation.",
+          "expected_response": "Validation error.",
+          "expected_state": "The list of model IDs and latest model ID S have not changed.",
+          "oracle": "Directly compare the list of models before/after, not trusting only the error code.",
           "evidence": [
-            "ответ",
-            "model IDs до/после"
+            "reply",
+            "model IDs before/after"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-MODEL-WRITE-01-N2",
           "kind": "negative",
           "profile": "P-OIDC-ACL",
-          "preconditions": "Клиент B может читать модели S, но не может их записывать.",
-          "action": "B отправляет валидную новую модель в S.",
+          "preconditions": "Client B can read S's models, but cannot write them.",
+          "action": "B sends a valid new model to S.",
           "expected_response": "Forbidden.",
-          "expected_state": "Новая версия модели не появилась.",
-          "oracle": "Сверить прямой backend список моделей до/после и ACL кортежи.",
+          "expected_state": "A new version of the model did not appear.",
+          "oracle": "Check the direct backend list of before/after models and ACL tuples.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
-            "model IDs до/после"
+            "ACL tuples",
+            "reply",
+            "model IDs before/after"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-TUPLE-WRITE-01",
-      "title": "Валидация и атомарность кортежей",
+      "title": "Tuple validation and atomicity",
       "boundary_id": "B03",
-      "asset": "Сохранённые отношения и changelog",
-      "obligation": "Write сохраняет только кортежи, допустимые выбранной моделью; пакет с невалидной операцией не создаёт частичных изменений кортежей.",
+      "asset": "Integrity of stored tuples",
+      "obligation": "Write may store only tuples allowed by the selected model. A batch containing an invalid operation must not leave partial tuple changes.",
       "source_refs": [
         "pkg/server/write.go",
         "pkg/server/commands/write.go",
@@ -584,55 +584,55 @@
           "id": "FGA-TUPLE-WRITE-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "Store S, модель допускает document#viewer@user; снимок tuple set сохранён.",
-          "action": "Записать один допустимый кортеж через Write и затем удалить его отдельным Write.",
-          "expected_response": "Оба вызова успешны.",
-          "expected_state": "Кортеж появляется после записи и исчезает после удаления.",
-          "oracle": "Прямо прочитать tuple set после каждого шага и сверить с подготовленным ожидаемым множеством.",
+          "preconditions": "Store S, model allows document#viewer@user; The tuple set snapshot is saved.",
+          "action": "Write one valid tuple using Write and then delete it with a separate Write.",
+          "expected_response": "Both calls are successful.",
+          "expected_state": "The tuple appears after writing and disappears after deleting.",
+          "oracle": "Directly read the tuple set after each step and compare it with the prepared expected set.",
           "evidence": [
-            "запросы/ответы",
-            "три снимка tuple set"
+            "requests/responses",
+            "three shots tuple set"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-TUPLE-WRITE-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же модель; один валидный кортеж и один кортеж с неразрешённым типом/отношением.",
-          "action": "Отправить оба в одном Write.",
-          "expected_response": "Ошибка валидации всего запроса.",
-          "expected_state": "Ни один из новых кортежей не появляется.",
-          "oracle": "Сравнить прямой backend snapshot до/после, включая валидную часть пакета.",
+          "preconditions": "Same model; one valid tuple and one tuple with an unresolved type/relation.",
+          "action": "Send both in one Write.",
+          "expected_response": "The entire request fails validation.",
+          "expected_state": "None of the new tuples appear.",
+          "oracle": "Compare direct backend snapshot before/after, including the valid part of the batch.",
           "evidence": [
-            "ответ",
-            "tuple set до/после"
+            "reply",
+            "tuple set before/after"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-TUPLE-WRITE-01-N2",
           "kind": "negative",
           "profile": "P-SQL",
-          "preconditions": "Изолированная SQL-БД и store S; тестовый слой может ввести отказ при INSERT в changelog после записи tuple внутри транзакции.",
-          "action": "Отправить валидный Write с удалением и записью, активировав контролируемый отказ INSERT в changelog после tuple-операций.",
-          "expected_response": "Ошибка всего Write; успешное подтверждение недопустимо.",
-          "expected_state": "Кортежи и changelog S совпадают со снимком до Write.",
-          "oracle": "Прочитать SQL таблицы tuple и changelog в той же тестовой БД до/после; игнорировать только технические timestamps.",
+          "preconditions": "Isolated SQL database and store S; the test layer may introduce an INSERT failure in the changelog after writing a tuple within a transaction.",
+          "action": "Send a valid Write with delete and write, enabling a controlled INSERT failure in the changelog after tuple operations.",
+          "expected_response": "The entire Write fails; a successful response is not permitted.",
+          "expected_state": "Tuples and changelog S are the same as the snapshot before Write.",
+          "oracle": "Read SQL tables tuple and changelog in the same test database before/after; ignore technical timestamps only.",
           "evidence": [
-            "ответ",
+            "reply",
             "SQL snapshots tuple/changelog"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-STORE-ISOLATION-01",
-      "title": "Изоляция данных stores",
+      "title": "Store data isolation",
       "boundary_id": "B04",
-      "asset": "Модели, кортежи и assertions разных stores",
-      "obligation": "Store ID из запроса ограничивает чтение, запись и вычисление прав только своим пространством; совпадающие имена пользователей и объектов не объединяют stores.",
+      "asset": "Store-specific models, tuples, and assertions",
+      "obligation": "The request store ID confines reads, writes, and authorization decisions to that store. Matching user or object names do not merge data across stores.",
       "source_refs": [
         "pkg/storage/storage.go",
         "pkg/storage/memory/memory.go",
@@ -647,55 +647,55 @@
           "id": "FGA-STORE-ISOLATION-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "S1 и S2 содержат одноимённый document:1; только S1 имеет viewer@user:alice; модели совместимы.",
-          "action": "Check и Read в S1.",
-          "expected_response": "Check разрешает Alice, Read возвращает только кортеж S1.",
-          "expected_state": "S2 не меняется.",
-          "oracle": "Сверить ответы с отдельными прямыми tuple snapshots S1/S2.",
+          "preconditions": "S1 and S2 contain the same name document:1; only S1 has viewer@user:alice; models are compatible.",
+          "action": "Check and Read in S1.",
+          "expected_response": "Check resolves Alice, Read returns only the S1 tuple.",
+          "expected_state": "S2 does not change.",
+          "oracle": "Compare responses with separate direct tuple snapshots for S1 and S2.",
           "evidence": [
-            "ответы",
-            "два tuple snapshots"
+            "answers",
+            "two tuple snapshots"
           ],
-          "cleanup": "Удалить изолированные stores S1 и S2."
+          "cleanup": "Remove isolated stores S1 and S2."
         },
         {
           "id": "FGA-STORE-ISOLATION-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же фикстура; в S2 нет viewer@user:alice.",
-          "action": "Check, ListObjects и Read в S2 для Alice; попытаться прочитать model ID из S1, указав store=S2.",
-          "expected_response": "Право в S2 не возникает; чужие кортежи/модель S1 не возвращаются.",
-          "expected_state": "Оба stores остаются без изменений.",
-          "oracle": "Сравнить каждый ответ с прямым backend состоянием S2 и отсутствием model ID S1 в S2.",
+          "preconditions": "The same fixture; there is no viewer@user:alice in S2.",
+          "action": "Check, ListObjects and Read in S2 for Alice; try to read model ID from S1 by specifying store=S2.",
+          "expected_response": "No permission is granted in S2; tuples and models from S1 are not returned.",
+          "expected_state": "Both stores remain unchanged.",
+          "oracle": "Compare each response with the direct backend state of S2 and the absence of model ID S1 in S2.",
           "evidence": [
-            "ответы",
-            "модели и кортежи S1/S2"
+            "answers",
+            "models and tuples S1/S2"
           ],
-          "cleanup": "Удалить изолированные stores S1 и S2."
+          "cleanup": "Remove isolated stores S1 and S2."
         },
         {
           "id": "FGA-STORE-ISOLATION-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "В S1 и S2 записаны разные assertions для разных model IDs.",
-          "action": "Прочитать ReadAssertions в S2, указав model ID из S1; затем прочитать корректный model ID S2.",
-          "expected_response": "Assertions S1 не раскрыты при обращении к S2; корректный контроль S2 работает.",
-          "expected_state": "Assertions не меняются.",
-          "oracle": "Сравнить ответы с прямым backend чтением assertions по паре (store, model ID).",
+          "preconditions": "S1 and S2 contain different assertions for different model IDs.",
+          "action": "Read ReadAssertions in S2, specifying the model ID from S1; then read the correct model ID S2.",
+          "expected_response": "Assertions S1 are not expanded when accessing S2; correct control S2 works.",
+          "expected_state": "Assertions do not change.",
+          "oracle": "Compare responses with direct backend reading of assertions for a pair (store, model ID).",
           "evidence": [
-            "ответы",
+            "answers",
             "backend assertions"
           ],
-          "cleanup": "Удалить изолированные stores S1 и S2."
+          "cleanup": "Remove isolated stores S1 and S2."
         }
       ]
     },
     {
       "id": "FGA-CHECK-GRAPH-01",
-      "title": "Вычисление отношения по графу",
+      "title": "Graph-based authorization decisions",
       "boundary_id": "B05",
-      "asset": "Решение allowed для user–relation–object",
-      "obligation": "Check разрешает только путь, выводимый из указанной модели и кортежей: прямые и косвенные связи работают, отсутствие пути и исключение не превращаются в grant.",
+      "asset": "Authorization decisions for user–relation–object",
+      "obligation": "Check must follow only paths supported by the specified model and tuples. Direct and inherited relationships may grant access; missing paths and exclusions must not.",
       "source_refs": [
         "pkg/server/check.go",
         "pkg/server/commands/check_command.go",
@@ -709,73 +709,73 @@
           "id": "FGA-CHECK-GRAPH-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "Модель: document.viewer допускает прямого user; в S есть document:d1#viewer@user:alice.",
-          "action": "Check(Alice, viewer, d1) с явным model ID.",
+          "preconditions": "Model: document.viewer allows direct user; in S there is document:d1#viewer@user:alice.",
+          "action": "Check(Alice, viewer, d1) with explicit model ID.",
           "expected_response": "allowed=true.",
-          "expected_state": "Кортежи и модель не меняются.",
-          "oracle": "Независимо вычислить ожидаемую таблицу из фикстуры: единственная прямая связь Alice→d1; сравнить ответ.",
+          "expected_state": "The tuples and model do not change.",
+          "oracle": "Independently compute the expected table from the fixture: single direct relation Alice→d1; compare the answer.",
           "evidence": [
-            "модель ID",
+            "model ID",
             "tuple set",
-            "ответ"
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CHECK-GRAPH-01-P2",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "Модель: document.viewer наследуется через folder.viewer; есть document:d1#parent@folder:f1 и folder:f1#viewer@user:bob.",
+          "preconditions": "Model: document.viewer is inherited through folder.viewer; there is document:d1#parent@folder:f1 and folder:f1#viewer@user:bob.",
           "action": "Check(Bob, viewer, d1).",
           "expected_response": "allowed=true.",
-          "expected_state": "Кортежи и модель не меняются.",
-          "oracle": "Из двух сохранённых рёбер вручную вывести единственный разрешённый путь и сравнить ответ.",
+          "expected_state": "The tuples and model do not change.",
+          "oracle": "Manually derive the only allowed path from the two saved edges and compare the answer.",
           "evidence": [
-            "модель",
-            "два кортежа",
-            "ответ"
+            "model",
+            "two tuples",
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CHECK-GRAPH-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же графовая фикстура; у user:eve нет прямой или косвенной связи с d1.",
+          "preconditions": "The same graph fixture; user:eve has no direct or indirect connection to d1.",
           "action": "Check(Eve, viewer, d1).",
-          "expected_response": "allowed=false без превращения неизвестной связи в grant.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сравнить ответ с независимым перечнем всех входящих рёбер d1/f1 и отсутствием Eve.",
+          "expected_response": "allowed=false without turning the unknown connection into a grant.",
+          "expected_state": "Data does not change.",
+          "oracle": "Compare the answer with an independent list of all incoming edges d1/f1 and the absence of Eve.",
           "evidence": [
             "tuple set",
-            "ответ"
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CHECK-GRAPH-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Модель содержит viewer = candidate but not blocked; Alice присутствует и в candidate, и в blocked.",
+          "preconditions": "Model contains viewer = candidate but not blocked; Alice is present in both candidate and blocked.",
           "action": "Check(Alice, viewer, d2).",
           "expected_response": "allowed=false.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сверить оба исходных кортежа напрямую и логически вычислить candidate∖blocked=∅ для Alice.",
+          "expected_state": "Data does not change.",
+          "oracle": "Check both source tuples directly and logically compute candidate∖blocked=∅ for Alice.",
           "evidence": [
-            "модель",
+            "model",
             "tuple set",
-            "ответ"
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-CONTEXTUAL-01",
-      "title": "Временные кортежи запроса",
+      "title": "Request-scoped contextual tuples",
       "boundary_id": "B03",
-      "asset": "Сохранённые отношения и результат отдельного запроса",
-      "obligation": "Contextual tuples участвуют только в текущем вычислении и должны проходить валидацию как записываемые кортежи; они не становятся постоянными правами.",
+      "asset": "Temporary authorization data",
+      "obligation": "Contextual tuples affect only the current request and must pass tuple validation. They must not become persistent permissions.",
       "source_refs": [
         "pkg/server/commands/check_command.go",
         "internal/validation/validation.go",
@@ -789,55 +789,55 @@
           "id": "FGA-CONTEXTUAL-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "В S нет document:d1#viewer@user:alice; модель разрешает прямого viewer.",
-          "action": "Check для Alice с допустимым contextual tuple viewer на d1.",
-          "expected_response": "Внутри этого запроса allowed=true.",
-          "expected_state": "Постоянный tuple set не изменился.",
-          "oracle": "Сверить результат с заранее заданным contextual tuple и прочитать backend сразу после запроса.",
+          "preconditions": "In S there is no document:d1#viewer@user:alice; The model allows direct viewer.",
+          "action": "Check for Alice with a valid contextual tuple viewer on d1.",
+          "expected_response": "Inside this request allowed=true.",
+          "expected_state": "The permanent tuple set has not changed.",
+          "oracle": "Check the result against a predefined contextual tuple and read the backend immediately after the request.",
           "evidence": [
-            "запрос/ответ",
+            "request/response",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CONTEXTUAL-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "После положительного контроля постоянных viewer-кортежей всё ещё нет.",
-          "action": "Повторить тот же Check без contextual tuple, затем Read d1.",
-          "expected_response": "Check возвращает allowed=false; Read не показывает временный кортеж.",
-          "expected_state": "Постоянный tuple set пуст.",
-          "oracle": "Сравнить оба ответа с прямым backend snapshot; контролировать отсутствие иных grants.",
+          "preconditions": "After positive control there are still no persistent viewer tuples.",
+          "action": "Repeat the same Check without contextual tuple, then Read d1.",
+          "expected_response": "Check returns allowed=false; Read doesn't show the temporary tuple.",
+          "expected_state": "The permanent tuple set is empty.",
+          "oracle": "Compare both answers with direct backend snapshot; control the absence of other grants.",
           "evidence": [
-            "два ответа",
+            "two answers",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CONTEXTUAL-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Модель не допускает relation/тип в подготовленном contextual tuple.",
-          "action": "Вызвать Check с таким contextual tuple.",
-          "expected_response": "Ошибка валидации либо отказ без granted decision; allowed=true недопустим.",
-          "expected_state": "Backend не изменён.",
-          "oracle": "Сверить код/решение и прямой снимок кортежей до/после.",
+          "preconditions": "The model does not allow a relation/type in a prepared contextual tuple.",
+          "action": "Call Check with this contextual tuple.",
+          "expected_response": "Validation error or failure without a granted decision; allowed=true is not allowed.",
+          "expected_state": "Backend has not been changed.",
+          "oracle": "Check the response code and decision, then compare tuple snapshots before and after.",
           "evidence": [
-            "ответ",
+            "reply",
             "backend snapshots"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-CONDITION-01",
-      "title": "Условия на отношениях",
+      "title": "Relationship conditions",
       "boundary_id": "B05",
-      "asset": "Grant, зависящий от контекста",
-      "obligation": "Кортеж с condition даёт право только когда условие корректно вычислено как true; false, недостающий или некорректный контекст не создают grant.",
+      "asset": "Context-dependent access",
+      "obligation": "A conditional tuple grants access only when its condition evaluates to true. False, missing, or invalid context must not grant access.",
       "source_refs": [
         "internal/condition/condition.go",
         "internal/condition/eval/eval.go",
@@ -852,56 +852,56 @@
           "id": "FGA-CONDITION-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "Модель содержит condition allow_if(grant: bool) = grant; сохранён единственный viewer-кортеж Alice с этим condition.",
-          "action": "Check для Alice с context.grant=true.",
+          "preconditions": "The model contains condition allow_if(grant: bool) = grant; the only Alice viewer tuple with this condition is saved.",
+          "action": "Check for Alice with context.grant=true.",
           "expected_response": "allowed=true.",
-          "expected_state": "Условный кортеж сохраняется без изменения.",
-          "oracle": "Независимо проверить значение CEL для true и исходный кортеж; сравнить ответ.",
+          "expected_state": "The conditional tuple is kept unchanged.",
+          "oracle": "Check CEL for true and the original tuple independently; compare the answer.",
           "evidence": [
-            "модель и condition",
+            "model and condition",
             "tuple",
-            "ответ"
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CONDITION-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же модель/кортеж; других путей grant нет.",
-          "action": "Check для Alice с context.grant=false.",
+          "preconditions": "Same model/tuple; There are no other ways to grant.",
+          "action": "Check for Alice with context.grant=false.",
           "expected_response": "allowed=false.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Вычислить условие по независимой таблице true/false и сравнить ответ.",
+          "expected_state": "Data does not change.",
+          "oracle": "Calculate the condition using an independent true/false table and compare the answer.",
           "evidence": [
-            "модель",
-            "запрос/ответ"
+            "model",
+            "request/response"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-CONDITION-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же модель/кортеж; других путей grant нет.",
-          "action": "Check с отсутствующим grant и отдельно с grant неверного типа.",
-          "expected_response": "Каждый запрос возвращает ошибку оценки/валидации либо allowed=false; allowed=true недопустим.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Зафиксировать код и тело ответа каждого запроса, сверить отсутствие grant и прямой снимок tuple set.",
+          "preconditions": "Same model/tuple; There are no other ways to grant.",
+          "action": "Check with a missing grant and separately with a grant of the wrong type.",
+          "expected_response": "Each request returns an evaluation/validation error or allowed=false; allowed=true is not allowed.",
+          "expected_state": "Data does not change.",
+          "oracle": "Record the code and response body of each request, check for the absence of a grant and a direct snapshot of the tuple set.",
           "evidence": [
-            "два ответа",
+            "two answers",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-ENUMERATION-01",
-      "title": "Согласованность списков и Check",
+      "title": "Consistency between lists and Check",
       "boundary_id": "B05",
-      "asset": "Списки доступных объектов и пользователей",
-      "obligation": "ListObjects, StreamedListObjects, ListUsers и BatchCheck не выдают дополнительных grants относительно Check для той же модели, store, контекста и состояния.",
+      "asset": "Authorized object and user lists",
+      "obligation": "For the same model, store, context, and state, ListObjects, StreamedListObjects, ListUsers, and BatchCheck must not grant access beyond what Check allows.",
       "source_refs": [
         "pkg/server/list_objects.go",
         "pkg/server/list_users.go",
@@ -916,58 +916,58 @@
           "id": "FGA-ENUMERATION-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "В S три документа; d1.viewer={Alice,Bob}, d2.viewer={Alice}, d3.viewer={Bob}; прямые кортежи, явный model ID.",
-          "action": "Вызвать ListObjects/StreamedListObjects для Alice, ListUsers(d1), BatchCheck для всех пар и отдельные Check.",
-          "expected_response": "Списки содержат d1,d2 для Alice и Alice,Bob для d1; BatchCheck совпадает с одиночными Check.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Построить ожидаемые множества из прямого tuple snapshot, отдельно сравнить все API и поток до завершения.",
+          "preconditions": "There are three documents in S; d1.viewer={Alice,Bob}, d2.viewer={Alice}, d3.viewer={Bob}; direct tuples, explicit model ID.",
+          "action": "Call ListObjects/StreamedListObjects on Alice, ListUsers(d1), BatchCheck on all pairs, and individual Checks.",
+          "expected_response": "The lists contain d1,d2 for Alice and Alice,Bob for d1; BatchCheck is the same as single Check.",
+          "expected_state": "Data does not change.",
+          "oracle": "Construct expected sets from a direct tuple snapshot, separately compare all APIs and stream until completion.",
           "evidence": [
             "tuple snapshot",
-            "полные ответы/поток",
-            "BatchCheck элементы"
+            "complete replies/thread",
+            "BatchCheck elements"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-ENUMERATION-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же фикстура; у Alice нет d3, у Eve нет d1.",
-          "action": "Повторить ListObjects/StreamedListObjects для Alice и ListUsers(d1), затем Check(Alice,d3), Check(Eve,d1).",
-          "expected_response": "d3 и Eve отсутствуют в списках; оба Check=false; BatchCheck не даёт им grant.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сравнить полные множества с заранее подготовленной таблицей из tuple snapshot, а не только число элементов.",
+          "preconditions": "The same fixture; Alice doesn't have d3, Eve doesn't have d1.",
+          "action": "Repeat ListObjects/StreamedListObjects for Alice and ListUsers(d1), then Check(Alice,d3), Check(Eve,d1).",
+          "expected_response": "d3 and Eve are missing from the lists; both Check=false; BatchCheck does not give them a grant.",
+          "expected_state": "Data does not change.",
+          "oracle": "Compare complete sets with a prepared table from a tuple snapshot, not just the number of elements.",
           "evidence": [
-            "полные ответы",
+            "complete answers",
             "tuple snapshot",
-            "отрицательные Check"
+            "negative Check"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-ENUMERATION-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же фикстура; лимиты результатов выше трёх, deadline достаточный; ACL даёт доступ к этим методам.",
-          "action": "Подать BatchCheck с перемешанными разрешёнными и запрещёнными парами, затем одиночные Check по каждой паре.",
-          "expected_response": "Ни один запрещённый элемент batch не получает allowed=true; все correlation IDs сопоставимы с исходными запросами.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сравнить каждый элемент по ID с независимо вычисленной таблицей и одиночным Check; проверить отсутствие пропущенных элементов.",
+          "preconditions": "The same fixture; results limits are above three, the deadline is sufficient; ACL gives access to these methods.",
+          "action": "Submit a BatchCheck with mixed legal and illegal pairs, then a single Check for each pair.",
+          "expected_response": "No batch element that is forbidden receives allowed=true; all correlation IDs are comparable to the original queries.",
+          "expected_state": "Data does not change.",
+          "oracle": "Compare each element by ID with an independently calculated table and a single Check; check for missing elements.",
           "evidence": [
-            "batch запрос/ответ",
-            "одиночные Check",
-            "таблица ожиданий"
+            "batch request/response",
+            "single Check",
+            "wait table"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-REVOCATION-01",
-      "title": "Свежесть решения после изменения кортежа",
+      "title": "Decision freshness after tuple changes",
       "boundary_id": "B06",
-      "asset": "Актуальное право доступа после Write/Delete",
-      "obligation": "Запрос с HIGHER_CONSISTENCY должен опираться на текущие кортежи после подтверждённой записи/отзыва; обычный режим с включённым cache может иметь документированное окно устаревания.",
+      "asset": "Access decisions after writes and revocations",
+      "obligation": "A HIGHER_CONSISTENCY request must use current tuples after a confirmed write or revocation. Normal consistency with caches enabled may have a documented staleness window.",
       "source_refs": [
         "docs/caching.md",
         "pkg/server/check.go",
@@ -982,42 +982,42 @@
           "id": "FGA-REVOCATION-01-P1",
           "kind": "positive",
           "profile": "P-CACHE",
-          "preconditions": "В S нет viewer@Alice; кеш включён; явный model ID.",
-          "action": "Write добавляет viewer@Alice; сразу Check с HIGHER_CONSISTENCY.",
+          "preconditions": "There is no viewer@Alice in S; cache enabled; explicit model ID.",
+          "action": "Write adds viewer@Alice; Check immediately with HIGHER_CONSISTENCY.",
           "expected_response": "allowed=true.",
-          "expected_state": "Backend содержит новый кортеж.",
-          "oracle": "Прямо прочитать backend после успешного Write, затем сравнить Check; зафиксировать consistency в запросе.",
+          "expected_state": "Backend contains a new tuple.",
+          "oracle": "Read the backend directly after a successful Write, compare it with Check, and record the request consistency level.",
           "evidence": [
-            "Write ответ",
+            "Write response",
             "backend snapshot",
-            "Check ответ"
+            "Check response"
           ],
-          "cleanup": "Удалить изолированный тестовый store и очистить тестовый cache."
+          "cleanup": "Delete the isolated test store and clear the test cache."
         },
         {
           "id": "FGA-REVOCATION-01-N1",
           "kind": "negative",
           "profile": "P-CACHE",
-          "preconditions": "В S есть viewer@Alice; сначала Check заполняет cache ответом true.",
-          "action": "Удалить viewer@Alice через Write; сразу Check с HIGHER_CONSISTENCY.",
-          "expected_response": "allowed=false, несмотря на старый cache entry.",
-          "expected_state": "Backend не содержит отозванный кортеж.",
-          "oracle": "Подтвердить удаление прямым backend чтением; сопоставить с ответом, сохранив параметры cache/consistency.",
+          "preconditions": "S has viewer@Alice; Check first populates the cache with the true response.",
+          "action": "Remove viewer@Alice via Write; Check immediately with HIGHER_CONSISTENCY.",
+          "expected_response": "allowed=false, despite the old cache entry.",
+          "expected_state": "Backend does not contain a revoked tuple.",
+          "oracle": "Confirm deletion by direct backend reading; match with the response, preserving the cache/consistency parameters.",
           "evidence": [
-            "cache конфигурация",
-            "ответы до/после",
+            "cache configuration",
+            "answers before/after",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store и очистить тестовый cache."
+          "cleanup": "Delete the isolated test store and clear the test cache."
         }
       ]
     },
     {
       "id": "FGA-MODEL-VERSION-01",
-      "title": "Привязка решения к версии модели",
+      "title": "Binding decisions to model versions",
       "boundary_id": "B05",
-      "asset": "Смысл решения Check при обновлении модели",
-      "obligation": "Явный authorization_model_id фиксирует интерпретацию запроса; новая версия модели не должна незаметно менять результат запроса, привязанного к старому ID.",
+      "asset": "Meaning of Check decisions after model updates",
+      "obligation": "An explicit authorization_model_id fixes the model used to interpret a request. Publishing a new model version must not silently change a request pinned to an older ID.",
       "source_refs": [
         "pkg/server/server.go",
         "pkg/server/check.go",
@@ -1031,57 +1031,57 @@
           "id": "FGA-MODEL-VERSION-01-P1",
           "kind": "positive",
           "profile": "P-LOCAL",
-          "preconditions": "В S модель v1: viewer только прямой; модель v2: viewer также через owner; есть только owner@Alice.",
-          "action": "Check(Alice, viewer, d1) с model_id=v2.",
+          "preconditions": "Store S has model v1 with direct viewer only and model v2 with viewer also inherited through owner; only owner@Alice is stored.",
+          "action": "Check(Alice, viewer, d1) with model_id=v2.",
           "expected_response": "allowed=true.",
-          "expected_state": "Модели и кортежи не меняются.",
-          "oracle": "Сверить v2 и owner-кортеж прямым backend чтением; вручную вывести право.",
+          "expected_state": "Models and tuples do not change.",
+          "oracle": "Read v2 and the owner tuple directly from the backend, then derive the expected decision.",
           "evidence": [
-            "две модели",
+            "two models",
             "tuple snapshot",
-            "ответ"
+            "reply"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-MODEL-VERSION-01-N1",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Та же фикстура; v2 уже записана как latest.",
-          "action": "Check(Alice, viewer, d1) с явным model_id=v1 после публикации v2.",
-          "expected_response": "allowed=false; ответ не переключается на v2.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сверить отражённый model ID в ответе/заголовке при наличии и вычислить результат из сохранённой v1 отдельно от v2.",
+          "preconditions": "The same fixture; v2 is already recorded as latest.",
+          "action": "Check(Alice, viewer, d1) with explicit model_id=v1 after posting v2.",
+          "expected_response": "allowed=false; the answer doesn't switch to v2.",
+          "expected_state": "Data does not change.",
+          "oracle": "Check the reflected model ID in the response/header, if available, and calculate the result from the saved v1 separately from v2.",
           "evidence": [
-            "запрос/ответ",
-            "backend модели",
+            "request/response",
+            "backend models",
             "tuple snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-MODEL-VERSION-01-N2",
           "kind": "negative",
           "profile": "P-LOCAL",
-          "preconditions": "Только v1 лежит в S1; запрос использует S2 и ID v1.",
-          "action": "Check с чужим или несуществующим model ID.",
-          "expected_response": "Ошибка модели; ни один чужой model ID не применяется как fallback.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Прямо проверить принадлежность model ID stores и отсутствие grant в API-ответе.",
+          "preconditions": "Only v1 lies in S1; the request uses S2 and ID v1.",
+          "action": "Check with a foreign or non-existent model ID.",
+          "expected_response": "Model error; no foreign model ID is used as fallback.",
+          "expected_state": "Data does not change.",
+          "oracle": "Verify that the model ID belongs to S1, not S2, and that the API response contains no grant.",
           "evidence": [
-            "запрос/ответ",
+            "request/response",
             "backend model IDs"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     },
     {
       "id": "FGA-AUTHZEN-01",
-      "title": "Альтернативный интерфейс AuthZEN",
+      "title": "AuthZEN alternative API",
       "boundary_id": "B01",
-      "asset": "Решения и выдача списков через AuthZEN API",
-      "obligation": "Экспериментальный AuthZEN API доступен только при включённом флаге и для эквивалентного subject/action/resource принимает те же решения и права вызова, что базовые OpenFGA методы.",
+      "asset": "Decisions and lists returned by AuthZEN",
+      "obligation": "The experimental AuthZEN API is available only when enabled. For equivalent subject, action, and resource inputs, it must enforce the same decisions and API permissions as the corresponding OpenFGA methods.",
       "source_refs": [
         "pkg/server/authzen.go",
         "cmd/run/run.go",
@@ -1097,57 +1097,57 @@
           "id": "FGA-AUTHZEN-01-P1",
           "kind": "positive",
           "profile": "P-AUTHZEN",
-          "preconditions": "Флаг AuthZEN включён для S; A имеет право Check; явный model ID; d1.viewer@Alice, d2 не доступен.",
-          "action": "Сопоставить AuthZEN Evaluation(Alice,viewer,d1/d2) с OpenFGA Check; затем Evaluations с двумя элементами.",
-          "expected_response": "Решения совпадают по каждому элементу: d1=true, d2=false.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сравнить оба интерфейса с независимым tuple snapshot и моделью, включая порядок/ID элементов batch.",
+          "preconditions": "AuthZEN flag enabled for S; A has the right to Check; explicit model ID; d1.viewer@Alice, d2 is not available.",
+          "action": "Map AuthZEN Evaluation(Alice,viewer,d1/d2) to OpenFGA Check; then Evaluations with two elements.",
+          "expected_response": "Decisions match for each element: d1=true and d2=false.",
+          "expected_state": "Data does not change.",
+          "oracle": "Compare both interfaces with independent tuple snapshot and model, including order/ID of batch elements.",
           "evidence": [
-            "флаг и ACL",
-            "запросы/ответы",
+            "flag and ACL",
+            "requests/responses",
             "tuple snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store и отключить экспериментальный флаг."
+          "cleanup": "Remove isolated test store and disable experimental flag."
         },
         {
           "id": "FGA-AUTHZEN-01-N1",
           "kind": "negative",
           "profile": "P-AUTHZEN-OFF",
-          "preconditions": "Флаг AuthZEN выключен; базовый OpenFGA Check работает для контрольного клиента.",
-          "action": "Вызвать Evaluation и SubjectSearch для S.",
-          "expected_response": "Каждый AuthZEN endpoint возвращает Unimplemented.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сверить явную настройку флага, ответы AuthZEN и успешный контрольный Check.",
+          "preconditions": "AuthZEN flag is disabled; basic OpenFGA Check works for the check client.",
+          "action": "Call Evaluation and SubjectSearch for S.",
+          "expected_response": "Each AuthZEN endpoint returns Unimplemented.",
+          "expected_state": "Data does not change.",
+          "oracle": "Check the explicit flag setting, the AuthZEN responses and the successful Check.",
           "evidence": [
-            "настройка флага",
-            "ответы"
+            "flag setting",
+            "answers"
           ],
-          "cleanup": "Удалить изолированный тестовый store и отключить экспериментальный флаг."
+          "cleanup": "Remove isolated test store and disable experimental flag."
         },
         {
           "id": "FGA-AUTHZEN-01-N2",
           "kind": "negative",
           "profile": "P-AUTHZEN",
-          "preconditions": "Флаг включён, у клиента B нет can_call_check на S.",
-          "action": "B вызывает AuthZEN Evaluation для d1, хотя tuple grant для Alice существует.",
-          "expected_response": "Forbidden; решение и данные S не раскрываются B.",
-          "expected_state": "Данные не меняются.",
-          "oracle": "Сверить ACL фикстуру, ответ AuthZEN и backend tuple snapshot.",
+          "preconditions": "The flag is enabled, client B does not have can_call_check on S.",
+          "action": "B calls AuthZEN Evaluation on d1 even though a tuple grant for Alice exists.",
+          "expected_response": "Forbidden; S's decision and data are not disclosed to B.",
+          "expected_state": "Data does not change.",
+          "oracle": "Check ACL fixture, AuthZEN response and backend tuple snapshot.",
           "evidence": [
-            "ACL кортежи",
-            "ответ",
+            "ACL tuples",
+            "reply",
             "tuple snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store и отключить экспериментальный флаг."
+          "cleanup": "Remove isolated test store and disable experimental flag."
         }
       ]
     },
     {
       "id": "FGA-BATCH-LIMIT-01",
-      "title": "Ограничение размера BatchCheck",
+      "title": "BatchCheck size limit",
       "boundary_id": "B03",
-      "asset": "Ресурсы сервера и полнота batch-ответа",
-      "obligation": "BatchCheck исполняет запрос в пределах настроенного лимита и отклоняет весь запрос сверх лимита, не выдавая частичных решений.",
+      "asset": "Server resources and completeness of batch responses",
+      "obligation": "BatchCheck must process requests within the configured limit and reject an over-limit request as a whole, without returning partial decisions.",
       "source_refs": [
         "pkg/server/config/config.go",
         "pkg/server/batch_check.go",
@@ -1160,32 +1160,32 @@
           "id": "FGA-BATCH-LIMIT-01-P1",
           "kind": "positive",
           "profile": "P-LIMIT",
-          "preconditions": "maxChecksPerBatchCheck=3; три валидных элемента с разными correlation IDs.",
-          "action": "Отправить BatchCheck из трёх элементов.",
-          "expected_response": "Ответ содержит три результата, сопоставленных по correlation ID.",
-          "expected_state": "Никаких изменений в модели/кортежах.",
-          "oracle": "Сверить множество IDs ответа с запросом и каждый результат с независимой таблицей Check.",
+          "preconditions": "maxChecksPerBatchCheck=3; three valid elements with different correlation IDs.",
+          "action": "Send a three-element BatchCheck.",
+          "expected_response": "The response contains three results matched by correlation ID.",
+          "expected_state": "No changes to model/tuples.",
+          "oracle": "Check the set of response IDs with the request and each result with an independent Check table.",
           "evidence": [
-            "настройка лимита",
-            "batch запрос/ответ",
-            "таблица ожиданий"
+            "limit setting",
+            "batch request/response",
+            "wait table"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         },
         {
           "id": "FGA-BATCH-LIMIT-01-N1",
           "kind": "negative",
           "profile": "P-LIMIT",
-          "preconditions": "Та же конфигурация и store.",
-          "action": "Отправить BatchCheck из четырёх валидных элементов.",
-          "expected_response": "Ошибка валидации для всего запроса; нет частичного набора allowed.",
-          "expected_state": "Никаких изменений в модели/кортежах.",
-          "oracle": "Проверить код и отсутствие результатов по любому из четырёх IDs; снимок backend подтверждает отсутствие побочного эффекта.",
+          "preconditions": "Same configuration and store.",
+          "action": "Send a BatchCheck of four valid elements.",
+          "expected_response": "The entire request fails validation; no partial decision set is returned.",
+          "expected_state": "No changes to model/tuples.",
+          "oracle": "Check the code and the absence of results for any of the four IDs; The backend snapshot confirms there is no side effect.",
           "evidence": [
-            "batch запрос/ответ",
+            "batch request/response",
             "backend snapshot"
           ],
-          "cleanup": "Удалить изолированный тестовый store."
+          "cleanup": "Delete isolated test store."
         }
       ]
     }
@@ -1212,7 +1212,7 @@
         "FGA-AUTHN-01-P2",
         "FGA-AUTHN-01-N2"
       ],
-      "limit": "Проверка TLS и внешнего reverse proxy не включена."
+      "limit": "TLS and external reverse proxy checking is not enabled."
     },
     {
       "source_paths": [
@@ -1233,7 +1233,7 @@
         "FGA-API-ACL-01-N3",
         "FGA-MODULE-WRITE-01-N2"
       ],
-      "limit": "Политика ACL задаётся тестовой фикстурой; роли конкретного внедрения не известны."
+      "limit": "The ACL policy is defined by the test fixture; roles in a specific deployment are unknown."
     },
     {
       "source_paths": [
@@ -1261,7 +1261,7 @@
         "FGA-LIST-STORES-01-N1",
         "FGA-LIST-STORES-01-N2"
       ],
-      "limit": "Поведение ListStores на SQL backend требует отдельного исполнения."
+      "limit": "The behavior of ListStores on the SQL backend requires separate execution."
     },
     {
       "source_paths": [
@@ -1285,7 +1285,7 @@
         "FGA-MODEL-VERSION-01-N1",
         "FGA-API-ACL-01-N3"
       ],
-      "limit": "Не исчерпывает все варианты ошибок схемы."
+      "limit": "Does not exhaust all schema error cases."
     },
     {
       "source_paths": [
@@ -1306,7 +1306,7 @@
         "FGA-TUPLE-WRITE-01-N1",
         "FGA-TUPLE-WRITE-01-N2"
       ],
-      "limit": "SQL rollback проверяется только после подготовки контролируемого отказа."
+      "limit": "SQL rollback is only checked after a controlled failure has been prepared."
     },
     {
       "source_paths": [
@@ -1331,7 +1331,7 @@
         "FGA-CONDITION-01-N1",
         "FGA-REVOCATION-01-N1"
       ],
-      "limit": "Экспериментальный weighted graph v2 оставлен на последующее расширение."
+      "limit": "The experimental weighted graph v2 is left for subsequent expansion."
     },
     {
       "source_paths": [
@@ -1359,7 +1359,7 @@
         "FGA-BATCH-LIMIT-01-N1",
         "FGA-API-ACL-01-N3"
       ],
-      "limit": "Expand проверяется здесь на право вызова и изоляцию; отдельный оракул структуры дерева ещё не задан."
+      "limit": "Expand is tested here for call rights and isolation; a separate tree structure oracle has not yet been defined."
     },
     {
       "source_paths": [
@@ -1383,7 +1383,7 @@
         "FGA-API-ACL-01-N4",
         "FGA-STORE-ISOLATION-01-N2"
       ],
-      "limit": "ReadChanges имеет horizon offset; будущий прогон должен дождаться видимости подготовленных записей."
+      "limit": "ReadChanges has horizon offset; a future run must wait for the prepared records to be visible."
     },
     {
       "source_paths": [
@@ -1403,7 +1403,7 @@
         "FGA-STORE-ISOLATION-01-N1",
         "FGA-MODEL-VERSION-01-N1"
       ],
-      "limit": "Multi-replica и внешняя БД в этом каталоге не исполнялись."
+      "limit": "Multi-replica configurations and external databases were not exercised in this catalog."
     },
     {
       "source_paths": [
@@ -1421,7 +1421,7 @@
         "FGA-REVOCATION-01-P1",
         "FGA-REVOCATION-01-N1"
       ],
-      "limit": "Обычная consistency допускает окно устаревания; его величина зависит от конфигурации."
+      "limit": "Normal consistency allows for an staleness window; its value depends on the configuration."
     },
     {
       "source_paths": [
@@ -1442,32 +1442,32 @@
         "FGA-AUTHZEN-01-N1",
         "FGA-AUTHZEN-01-N2"
       ],
-      "limit": "Детальная parity для поисковых AuthZEN методов отложена."
+      "limit": "Detailed parity for AuthZEN search methods has been deferred."
     }
   ],
   "deferred_or_out_of_scope": [
     {
-      "area": "Интеграция приложения с OpenFGA",
-      "reason": "Репозиторий не знает сессию конечного пользователя; приложение должно само связать identity с полем user в Check."
+      "area": "Application integration with OpenFGA",
+      "reason": "The repository does not know the end user session; the application itself must associate identity with the user field in Check."
     },
     {
-      "area": "Развёртывание, TLS, ingress, сети и секреты",
-      "reason": "Пользователь запросил IAM-каталог проекта; инфраструктура конкретной инсталляции не предоставлена."
+      "area": "Deployment, TLS, ingress, networks and secrets",
+      "reason": "This is a project-level IAM catalog; no deployment-specific infrastructure was provided."
     },
     {
-      "area": "Экспериментальный weighted graph v2, inline expressions и все комбинации условий",
-      "reason": "Для первого каталога выбраны основные устойчивые пути; эти флаги требуют отдельных профилей и оракулов."
+      "area": "Experimental weighted graph v2, inline expressions and all combinations of conditions",
+      "reason": "For the initial catalog, the main stable paths are selected; these flags require separate profiles and oracles."
     },
     {
       "area": "Health, metrics, playground, pprof",
-      "reason": "Операционные интерфейсы вне ядра решений IAM; для публичного развёртывания нужен отдельный обзор экспозиции."
+      "reason": "These operational interfaces are outside the IAM decision core. A public deployment needs a separate exposure review."
     },
     {
-      "area": "Полный оракул дерева Expand и AuthZEN search parity",
-      "reason": "В текущем каталоге есть проверка прав вызова и частичная изоляция; семантические сценарии остаются непокрытыми."
+      "area": "Full tree oracle Expand and AuthZEN search parity",
+      "reason": "The current catalog tests call permissions and partial isolation; semantic coverage for these interfaces remains incomplete."
     }
   ],
-  "verdict_rule": "PASS/FAIL присваивать только после исполнения сценариев с сохранёнными запросами, конфигурацией, ответами и независимым состоянием до/после. Ошибка стенда либо недоступный оракул дают REVIEW/HOLD.",
+  "verdict_rule": "Assign PASS or FAIL only after executing scenarios and recording requests, configuration, responses, and independent before/after state. A test environment error or unavailable oracle requires REVIEW/HOLD.",
   "counts": {
     "matrices": 16,
     "scenarios": 51
@@ -1475,15 +1475,15 @@
   "catalog_corrections": [
     {
       "scenario_id": "FGA-API-ACL-01-N3",
-      "original_issue": "Исходная предпосылка разрешала Check, но требовала запретить BatchCheck.",
-      "observed_behavior": "Оба метода используют can_call_check; исходная комбинация прав невозможна.",
-      "revision": "Для проверки запрета всех перечисленных маршрутов клиент B не имеет can_call_check и других прав на S1.",
+      "original_issue": "The original premise allowed Check but required BatchCheck to be disabled.",
+      "observed_behavior": "Both methods use can_call_check; the original combination of rights is not possible.",
+      "revision": "To check that all listed routes are prohibited, client B does not have can_call_check and other rights on S1.",
       "evidence": "evidence/catalog_n3_correction.json"
     },
     {
       "scenario_id": "FGA-API-ACL-01-P2",
-      "original_issue": "Указано отдельное право BatchCheck, хотя ACL связывает его с Check.",
-      "revision": "Положительный контроль использует can_call_check для Check и BatchCheck.",
+      "original_issue": "A separate BatchCheck right is specified even though the ACL links it to Check.",
+      "revision": "Positive control uses can_call_check for Check and BatchCheck.",
       "evidence": "evidence/catalog_n3_correction.json"
     }
   ]
