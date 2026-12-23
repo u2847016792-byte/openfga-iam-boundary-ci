@@ -1,0 +1,820 @@
+{
+  "acl": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "system",
+        "relations": {
+          "admin": {
+            "this": {}
+          },
+          "can_call_create_stores": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_list_stores": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "relations": {
+            "admin": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_create_stores": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                },
+                {
+                  "type": "application",
+                  "wildcard": {}
+                }
+              ]
+            },
+            "can_call_list_stores": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                },
+                {
+                  "type": "application",
+                  "wildcard": {}
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "application"
+      },
+      {
+        "type": "module",
+        "relations": {
+          "can_call_write": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "writer"
+                  }
+                },
+                {
+                  "tuple_to_userset": {
+                    "tupleset": {
+                      "relation": "store"
+                    },
+                    "computed_userset": {
+                      "relation": "writer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "store": {
+            "this": {}
+          },
+          "writer": {
+            "this": {}
+          }
+        },
+        "metadata": {
+          "relations": {
+            "can_call_write": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "store": {
+              "directly_related_user_types": [
+                {
+                  "type": "store"
+                }
+              ]
+            },
+            "writer": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "store",
+        "relations": {
+          "admin": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "creator"
+                  }
+                },
+                {
+                  "tuple_to_userset": {
+                    "tupleset": {
+                      "relation": "system"
+                    },
+                    "computed_userset": {
+                      "relation": "admin"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_check": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_delete_store": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_expand": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_get_store": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_list_objects": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_list_users": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_read": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_read_assertions": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                },
+                {
+                  "computed_userset": {
+                    "relation": "model_writer"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_read_authorization_models": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                },
+                {
+                  "computed_userset": {
+                    "relation": "model_writer"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_read_changes": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "reader"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_write": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "writer"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_write_assertions": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "model_writer"
+                  }
+                }
+              ]
+            }
+          },
+          "can_call_write_authorization_models": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "model_writer"
+                  }
+                }
+              ]
+            }
+          },
+          "creator": {
+            "this": {}
+          },
+          "model_writer": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          },
+          "reader": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          },
+          "system": {
+            "this": {}
+          },
+          "writer": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "admin"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "relations": {
+            "admin": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_check": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_delete_store": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_expand": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_get_store": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_list_objects": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_list_users": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_read": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_read_assertions": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_read_authorization_models": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_read_changes": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_write": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_write_assertions": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "can_call_write_authorization_models": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "creator": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "model_writer": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "reader": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            },
+            "system": {
+              "directly_related_user_types": [
+                {
+                  "type": "system"
+                }
+              ]
+            },
+            "writer": {
+              "directly_related_user_types": [
+                {
+                  "type": "application"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "condition": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "document",
+        "relations": {
+          "viewer": {
+            "this": {}
+          }
+        },
+        "metadata": {
+          "relations": {
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user",
+                  "condition": "allow_if"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "conditions": {
+      "allow_if": {
+        "name": "allow_if",
+        "expression": "grant\n\t\t",
+        "parameters": {
+          "grant": {
+            "type_name": "TYPE_NAME_BOOL"
+          }
+        }
+      }
+    }
+  },
+  "direct": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "document",
+        "relations": {
+          "viewer": {
+            "this": {}
+          }
+        },
+        "metadata": {
+          "relations": {
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "exclusion": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "document",
+        "relations": {
+          "blocked": {
+            "this": {}
+          },
+          "candidate": {
+            "this": {}
+          },
+          "viewer": {
+            "difference": {
+              "base": {
+                "computed_userset": {
+                  "relation": "candidate"
+                }
+              },
+              "subtract": {
+                "computed_userset": {
+                  "relation": "blocked"
+                }
+              }
+            }
+          }
+        },
+        "metadata": {
+          "relations": {
+            "blocked": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            },
+            "candidate": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            },
+            "viewer": {}
+          }
+        }
+      }
+    ]
+  },
+  "graph": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "folder",
+        "relations": {
+          "viewer": {
+            "this": {}
+          }
+        },
+        "metadata": {
+          "relations": {
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "document",
+        "relations": {
+          "parent": {
+            "this": {}
+          },
+          "viewer": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "tuple_to_userset": {
+                    "tupleset": {
+                      "relation": "parent"
+                    },
+                    "computed_userset": {
+                      "relation": "viewer"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "relations": {
+            "parent": {
+              "directly_related_user_types": [
+                {
+                  "type": "folder"
+                }
+              ]
+            },
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "version1": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "document",
+        "relations": {
+          "owner": {
+            "this": {}
+          },
+          "viewer": {
+            "this": {}
+          }
+        },
+        "metadata": {
+          "relations": {
+            "owner": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            },
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "version2": {
+    "schema_version": "1.1",
+    "type_definitions": [
+      {
+        "type": "user"
+      },
+      {
+        "type": "document",
+        "relations": {
+          "owner": {
+            "this": {}
+          },
+          "viewer": {
+            "union": {
+              "child": [
+                {
+                  "this": {}
+                },
+                {
+                  "computed_userset": {
+                    "relation": "owner"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "relations": {
+            "owner": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            },
+            "viewer": {
+              "directly_related_user_types": [
+                {
+                  "type": "user"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

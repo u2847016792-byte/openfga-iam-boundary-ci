@@ -1,0 +1,84 @@
+name: Manual OpenFGA matrix sensitivity
+
+on:
+  workflow_dispatch:
+    inputs:
+      matrix_id:
+        description: Matrix ID or all
+        required: true
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out CI project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read pinned revision
+        id: source
+        run: |
+          revision=$(tr -d '\r\n' < security/openfga-revision.txt)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Check out pinned OpenFGA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openfga/openfga
+          ref: ${{ steps.source.outputs.revision }}
+          path: upstream/openfga
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+
+      - name: Validate probes and install dependency
+        run: |
+          python3 scripts/matrix_ci.py validate --source upstream/openfga
+          python3 -m pip install -r requirements.txt
+
+      - name: Build source and gRPC probe
+        working-directory: upstream/openfga
+        env:
+          PINNED_REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          mkdir -p ../../artifacts
+          go build -p=2 -o ../../artifacts/openfga ./cmd/openfga
+          go build -p=2 -o ../../artifacts/grpc-probe ../../scripts/grpc_probe.go
+          go version -m ../../artifacts/openfga > ../../artifacts/build-info.txt
+          grep -F "vcs.revision=$PINNED_REVISION" ../../artifacts/build-info.txt
+
+      - name: Run selected mutation probes
+        env:
+          MATRIX_ID: ${{ inputs.matrix_id }}
+        run: |
+          python3 scripts/sensitivity.py --binary artifacts/openfga \
+            --grpc-probe artifacts/grpc-probe --matrix "$MATRIX_ID" \
+            --out artifacts/sensitivity-results.json
+
+      - name: Upload mutation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openfga-matrix-sensitivity
+          path: |
+            artifacts/build-info.txt
+            artifacts/sensitivity-results.json
+            artifacts/sensitivity-evidence/**/*.json
+            artifacts/sensitivity-evidence/**/*.log
+          if-no-files-found: warn

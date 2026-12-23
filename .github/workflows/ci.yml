@@ -1,0 +1,167 @@
+name: OpenFGA IAM boundary CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iam-matrices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out CI project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Read pinned source and base catalog
+        id: source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          revision=$(tr -d '\r\n' < security/openfga-revision.txt)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          if [ "$EVENT_NAME" = pull_request ]; then
+            base_commit="$PR_BASE_SHA"
+          elif [ "$EVENT_NAME" = push ] && [[ "$PUSH_BEFORE_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            base_commit="$PUSH_BEFORE_SHA"
+          elif [ "$EVENT_NAME" = workflow_dispatch ]; then
+            base_commit=$(git rev-parse refs/remotes/origin/main)
+          else
+            base_commit=$(git rev-parse HEAD)
+          fi
+          git cat-file -e "$base_commit^{commit}"
+          base_revision=$(git show "$base_commit:security/openfga-revision.txt" | tr -d '\r\n')
+          [[ "$base_revision" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p artifacts
+          git show "$base_commit:security/matrices/catalog.json" > artifacts/base-catalog.json
+          printf 'revision=%s\nbase_revision=%s\n' "$revision" "$base_revision" >> "$GITHUB_OUTPUT"
+          if [ "$revision" = "$base_revision" ]; then
+            echo 'pin_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'pin_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out pinned OpenFGA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openfga/openfga
+          ref: ${{ steps.source.outputs.revision }}
+          path: upstream/openfga
+          persist-credentials: false
+
+      - name: Check out previous OpenFGA revision
+        if: steps.source.outputs.pin_changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openfga/openfga
+          ref: ${{ steps.source.outputs.base_revision }}
+          path: upstream/openfga-base
+          persist-credentials: false
+
+      - name: Validate 16 matrices, 51 runners, and mutation bindings
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/matrix_ci.py validate --source upstream/openfga
+
+      - name: Review exact SHA-256 changes in OpenFGA source
+        env:
+          PIN_CHANGED: ${{ steps.source.outputs.pin_changed }}
+          BASE_REVISION: ${{ steps.source.outputs.base_revision }}
+          HEAD_REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          set -euo pipefail
+          base_dir=upstream/openfga
+          if [ "$PIN_CHANGED" = true ]; then
+            base_dir=upstream/openfga-base
+          fi
+          python3 scripts/matrix_ci.py review \
+            --base-source "$base_dir" --head-source upstream/openfga \
+            --base-revision "$BASE_REVISION" --head-revision "$HEAD_REVISION" \
+            --base-catalog artifacts/base-catalog.json \
+            --decisions security/matrices/code_decisions.json \
+            --out artifacts/source-review.json
+          python3 -c 'import json; d=json.load(open("artifacts/source-review.json")); assert d["complete"], "REVIEW_REQUIRED: examine source-review.json"'
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+
+      - name: Install local test dependency
+        run: python3 -m pip install -r requirements.txt
+
+      - name: Build pinned OpenFGA and gRPC probe
+        id: build
+        working-directory: upstream/openfga
+        env:
+          PINNED_REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          go build -p=2 -o ../../artifacts/openfga ./cmd/openfga
+          go build -p=2 -o ../../artifacts/grpc-probe ../../scripts/grpc_probe.go
+          go version -m ../../artifacts/openfga > ../../artifacts/build-info.txt
+          grep -F "vcs.revision=$PINNED_REVISION" ../../artifacts/build-info.txt
+          grep -F 'vcs.modified=false' ../../artifacts/build-info.txt
+
+      - name: Run all 51 live matrix scenarios
+        run: |
+          python3 scripts/run_all.py --binary artifacts/openfga \
+            --grpc-probe artifacts/grpc-probe \
+            --revision "${{ steps.source.outputs.revision }}"
+
+      - name: Test oracle sensitivity for every matrix
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        run: |
+          python3 scripts/sensitivity.py --binary artifacts/openfga \
+            --grpc-probe artifacts/grpc-probe --matrix all \
+            --out artifacts/sensitivity-results.json
+
+      - name: Publish CI evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openfga-iam-boundary-evidence
+          path: |
+            artifacts/base-catalog.json
+            artifacts/source-review.json
+            artifacts/build-info.txt
+            artifacts/matrix-results.json
+            artifacts/matrix-results.md
+            artifacts/evidence/*.json
+            artifacts/evidence/*.log
+            artifacts/sensitivity-results.json
+            artifacts/sensitivity-evidence/**/*.json
+            artifacts/sensitivity-evidence/**/*.log
+          if-no-files-found: warn
+
+      - name: Summarize matrix status
+        if: always()
+        run: |
+          if [ -f artifacts/matrix-results.md ]; then
+            cat artifacts/matrix-results.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No complete matrix report was produced; inspect earlier steps.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f artifacts/sensitivity-results.json ]; then
+            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          mutations = json.load(open("artifacts/sensitivity-results.json"))["mutations"]
+          killed = sum(item["result"] == "KILLED" for item in mutations)
+          print("\nHTTP adapter sensitivity: {}/{} KILLED".format(killed, len(mutations)))
+          PY
+          fi

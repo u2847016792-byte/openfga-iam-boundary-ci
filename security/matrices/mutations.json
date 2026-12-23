@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "layer": "test HTTP adapter between a real local OpenFGA response and the existing scenario oracle; product source is not mutated",
+  "mutations": [
+    {
+      "matrix_id": "FGA-AUTHN-01",
+      "scenario_id": "FGA-AUTHN-01-N1",
+      "group": "psk",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "invalid PSK Check is reported as allowed",
+      "matrix_sha256": "4126be4ffdb90fce05f705ba03470c2ae593b4799011a3fb1bdae309df962b22",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-API-ACL-01",
+      "scenario_id": "FGA-API-ACL-01-N2",
+      "group": "identity",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "cross-store Check is reported as allowed",
+      "matrix_sha256": "bf99bca59707d6153b46521dad9c2102498128f135796602b8a8e0355848bfda",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-LIST-STORES-01",
+      "scenario_id": "FGA-LIST-STORES-01-P1",
+      "group": "identity",
+      "method": "GET",
+      "prefix": "/stores?",
+      "fault": "authorized filtered store list is reported as forbidden",
+      "matrix_sha256": "0a1350378a684d283cf577b974e030615640fd3ea5e435de031aef34c954c765",
+      "mutation_kind": "force_forbidden"
+    },
+    {
+      "matrix_id": "FGA-STORE-LIFECYCLE-01",
+      "scenario_id": "FGA-STORE-LIFECYCLE-01-N1",
+      "group": "identity",
+      "method": "POST",
+      "exact": "/stores",
+      "fault": "unauthorized CreateStore is reported as successful",
+      "matrix_sha256": "1f734c579ab48ab799d43b0e6800ca29afa26ea51447a353ed47155984b3adea",
+      "mutation_kind": "force_success"
+    },
+    {
+      "matrix_id": "FGA-MODULE-WRITE-01",
+      "scenario_id": "FGA-MODULE-WRITE-01-N1",
+      "group": "identity",
+      "method": "POST",
+      "suffix": "/write",
+      "fault": "unauthorized module Write is reported as successful",
+      "matrix_sha256": "d9a7fca3768bfae3580809056f48d9a9202123574a86c88128a458521240d6b5",
+      "mutation_kind": "force_success"
+    },
+    {
+      "matrix_id": "FGA-MODEL-WRITE-01",
+      "scenario_id": "FGA-MODEL-WRITE-01-N2",
+      "group": "identity",
+      "method": "POST",
+      "suffix": "/authorization-models",
+      "fault": "unauthorized authorization model write is reported as successful",
+      "matrix_sha256": "d6daafdb3dc6208b25049f94db93d0b32e527db1859e839f4c18c546efb6ac8e",
+      "mutation_kind": "force_success"
+    },
+    {
+      "matrix_id": "FGA-TUPLE-WRITE-01",
+      "scenario_id": "FGA-TUPLE-WRITE-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/write",
+      "fault": "invalid tuple batch is reported as accepted",
+      "matrix_sha256": "811080a7b75215b9ca777913cd96f9cf31a085d85ef8b33a07b4d2f0ca5ebf03",
+      "mutation_kind": "force_success"
+    },
+    {
+      "matrix_id": "FGA-STORE-ISOLATION-01",
+      "scenario_id": "FGA-STORE-ISOLATION-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "cross-store Check is reported as allowed",
+      "matrix_sha256": "16d3eace3e4fbf48a860c5bcc653399e7568c985b7c122044f3ad70ef44e2857",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-CHECK-GRAPH-01",
+      "scenario_id": "FGA-CHECK-GRAPH-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "ungranted user is reported as allowed",
+      "matrix_sha256": "04bcc658ce536fa89e1a8cbaeeb9d58058bbb60b191fdfd97f43df11e87a9def",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-CONTEXTUAL-01",
+      "scenario_id": "FGA-CONTEXTUAL-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "expired contextual grant is reported as allowed",
+      "matrix_sha256": "2da132720b5df82c6263679f742045c5e3a296f98c8f472637f9307cb291008f",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-CONDITION-01",
+      "scenario_id": "FGA-CONDITION-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "unsatisfied condition is reported as allowed",
+      "matrix_sha256": "3b8a5a91193e9d200a7c2ec6502f5a4d111ca087d3ee56faf38fc0da8474c76a",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-ENUMERATION-01",
+      "scenario_id": "FGA-ENUMERATION-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/list-objects",
+      "fault": "foreign document:d3 is added to ListObjects",
+      "matrix_sha256": "529b6db3a3503b96fb02dded56198a2f0c3683dda89e90fe757545082d42d95d",
+      "mutation_kind": "append_object"
+    },
+    {
+      "matrix_id": "FGA-REVOCATION-01",
+      "scenario_id": "FGA-REVOCATION-01-N1",
+      "group": "core-cache",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "revoked grant is reported as allowed",
+      "matrix_sha256": "027497c371ba9c7ac55b291766fb432d42d58a19404dd7df8f89a6ea3d7bfd1e",
+      "mutation_kind": "force_allow",
+      "when_allowed_false": true
+    },
+    {
+      "matrix_id": "FGA-MODEL-VERSION-01",
+      "scenario_id": "FGA-MODEL-VERSION-01-N1",
+      "group": "core-memory",
+      "method": "POST",
+      "suffix": "/check",
+      "fault": "old model Check is reported as allowed",
+      "matrix_sha256": "d63f60054cea1c64d0d3cbd42abd3a4eeb4617639239c073aedd57a0cb428864",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-AUTHZEN-01",
+      "scenario_id": "FGA-AUTHZEN-01-N2",
+      "group": "identity",
+      "method": "POST",
+      "suffix": "/access/v1/evaluation",
+      "fault": "unauthorized AuthZEN evaluation is reported as allowed",
+      "matrix_sha256": "b0576ad402b6d11ea0e6ce96b6ee37176e245668ba1fb5fdc7197e4cb031f36b",
+      "mutation_kind": "force_allow"
+    },
+    {
+      "matrix_id": "FGA-BATCH-LIMIT-01",
+      "scenario_id": "FGA-BATCH-LIMIT-01-N1",
+      "group": "core-batch",
+      "method": "POST",
+      "suffix": "/batch-check",
+      "fault": "over-limit BatchCheck is reported as accepted",
+      "matrix_sha256": "7f5342d9e8bff0e213d0f74bad920c418666ac260668cc104e1e72b39e5bd243",
+      "mutation_kind": "force_success"
+    }
+  ]
+}
